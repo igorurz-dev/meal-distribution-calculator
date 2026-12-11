@@ -66,7 +66,7 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .beverage-icon-2, .beverage-icon-6 { background-position-x: 66.6667%; }
 .beverage-icon-3, .beverage-icon-7 { background-position-x: 100%; }
 .beverage-icon-4, .beverage-icon-5, .beverage-icon-6, .beverage-icon-7 { background-position-y: 100%; }
-.handover-panel { --beverage-inset: clamp(28px, 12vw, 48px); --beverage-controls: 118px; padding: 9px; }
+.handover-panel { --beverage-inset: clamp(28px, 12vw, 48px); --beverage-button: clamp(44px, 13vw, 52px); --beverage-controls: calc(52px + 2 * var(--beverage-button)); padding: 9px; }
 .handover-intro { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 14px; background: linear-gradient(120deg, #f9e2ea, #f6d8e3); }
 .handover-intro .beverage-icon { width: 45px; height: 45px; }
 .handover-intro h2 { font-size: clamp(1.25rem, 5.1vw, 1.6rem); }
@@ -78,8 +78,8 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .beverage-row:last-child { border-bottom: 0; }
 .beverage-row .beverage-icon { width: 35px; height: 35px; }
 .beverage-row strong { min-width: 0; font-size: clamp(.77rem, 3.5vw, 1rem); line-height: 1.12; }
-.beverage-steps { display: grid; grid-template-columns: 33px 38px 33px; align-items: center; gap: 7px; }
-.beverage-steps button { width: 33px; min-height: 36px; border: 1px solid #f4d6e1; border-radius: 10px; background: linear-gradient(#fff3f7, #f2d0db); box-shadow: inset 0 1px #fff9; color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
+.beverage-steps { display: grid; grid-template-columns: var(--beverage-button) 38px var(--beverage-button); align-items: center; gap: 7px; }
+.beverage-steps button { width: 100%; min-height: 36px; border: 1px solid #f4d6e1; border-radius: 10px; background: linear-gradient(#fff3f7, #f2d0db); box-shadow: inset 0 1px #fff9; color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
 .beverage-row input { height: 38px; padding: 2px; border: 1px solid #cfa2b2; border-radius: 8px; background: linear-gradient(#fffdfd, #faeef2); box-shadow: inset 0 1px 3px #72253c16; color: var(--deep); font-size: 1.18rem; }
 #handover-message { margin-top: 6px; color: var(--deep); text-align: center; font-size: .83rem; }
 .handover-dialog-actions { display: grid; gap: 7px; margin-top: 10px; }
