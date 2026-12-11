@@ -166,7 +166,7 @@ input[inputmode=numeric] { text-align: center; font-weight: 760; }
 .row-range { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 47%, 220px) minmax(0, 1fr); align-items: center; gap: 7px; padding: 2px 0; color: var(--wine); font-size: .82rem; font-weight: 700; }
 .row-range > span { justify-self: end; }
 .row-range-inputs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; background: #fff9fa; border-radius: 10px; border: 1px solid var(--line); }
-.row-range-inputs input { border: 0; background: transparent; text-align: center; min-height: 34px; font-size: 1rem; padding: 3px; }
+.row-range-inputs input { width: calc(100% - 12px); margin: 0 6px 4px; border: 0; border-bottom: 1px dashed #9d697d; border-radius: 0; background: transparent; text-align: center; min-height: 30px; font-size: 1rem; padding: 3px; }
 .validation { background: #fff2f4; color: var(--deep); padding: 8px; border: 1px solid #9e2046; border-radius: 9px; margin-top: 9px; }
 
 .plan-title { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 7px; min-height: 45px; margin-top: 4px; }
