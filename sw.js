@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = 'galley-meals:' + scope + ':';
-const cacheName = prefix + '4';
-const files = ['index.html', 'style.css', 'app.mjs', 'allocation.mjs', 'qr.js',
+const cacheName = prefix + '5';
+const files = ['./', 'style.css', 'app.mjs', 'allocation.mjs', 'qr.js',
   'cabin.webp', 'cart.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, scope).href);
 
@@ -38,7 +38,7 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(scope)) return;
   const navigation = new URL(event.request.url);
-  if (event.request.mode === 'navigate' && [new URL(scope).pathname, new URL(urls[0]).pathname].includes(navigation.pathname)) {
+  if (event.request.mode === 'navigate' && [new URL(scope).pathname, new URL('index.html', scope).pathname].includes(navigation.pathname)) {
     event.respondWith(caches.open(cacheName).then(async cache => await cache.match(urls[0]) || fetch(event.request)));
   } else if (urls.includes(event.request.url)) {
     event.respondWith(caches.open(cacheName).then(async cache => await cache.match(event.request) || fetch(event.request)));
