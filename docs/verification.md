@@ -33,6 +33,12 @@ The [rollback tag](https://github.com/igorurz-dev/meal-distribution-calculator/t
 
 The production browser checks covered two-part Rows, editing a saved plan offline, SPML counts and notes, and the optional totals summary. The last UI update retained the dark editor and added the live **Unspecified SPML** count. The count is independent of the search and selected-only filter.
 
+## First opening and Service Plan aisle — 11 December 2026
+
+Fresh iPhone 14 WebKit profiles opened the published site with no selected cart count. The start panel reached the visible viewport edge at 664 CSS pixels in Safari and 844 in the fullscreen profile. Reset ended 6 pixels above the Safari viewport edge and 34 pixels above the fullscreen edge, allowing for the simulated iPhone home-indicator inset. The test also expanded the Safari viewport to 710 pixels without leaving a strip below the panel.
+
+The production check confirmed the gold Special meals per cart label, the plane marker centered above the stronger aisle divider, and movement in the Service Plan header. With reduced motion enabled, the flight animation stopped. The plan, row ranges, and aisle marker reopened offline.
+
 ## Mobile layout and alignment — 11 December 2026
 
 On the production site, the opening panel reached the bottom of the emulated iPhone 14 display at both 390 × 664 in Safari and 390 × 844 in standalone mode, without vertical overflow. Reset remained above the bottom safe area. The Rows inputs were centered on the cart grid, the Service Plan showed its central dashed divider, and the SPML editor used **Save**. The published trolley and both installation icons matched the preceding release byte for byte.
