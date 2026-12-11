@@ -32,3 +32,7 @@ The allocation regression suite passed all 25,000 randomized cases. In a persist
 The [rollback tag](https://github.com/igorurz-dev/meal-distribution-calculator/tree/galley-before-spml-20261211) points to the previous release. The original [crew QR](screenshots/qr.png) decodes to the existing Cloudflare production start screen.
 
 The production browser checks covered two-part Rows, editing a saved plan offline, SPML counts and notes, and the optional totals summary. The last UI update retained the dark editor and added the live **Unspecified SPML** count. The count is independent of the search and selected-only filter.
+
+## Mobile layout and alignment — 11 December 2026
+
+On the production site, the opening panel reached the bottom of the emulated iPhone 14 display at both 390 × 664 in Safari and 390 × 844 in standalone mode, without vertical overflow. Reset remained above the bottom safe area. The Rows inputs were centered on the cart grid, the Service Plan showed its central dashed divider, and the SPML editor used **Save**. The published trolley and both installation icons matched the preceding release byte for byte.
