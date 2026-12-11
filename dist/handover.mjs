@@ -19,6 +19,7 @@ export function renderHandover(counts, button, number) {
   return '<section class="panel handover-panel" aria-labelledby="handover-title">' +
     '<header class="handover-intro">' + beverageIcon(0) +
     '<div><h2 id="handover-title">Handover Form</h2><p>Easily count remaining beverages for your handover.</p></div></header>' +
+    '<div class="beverage-column-title" aria-hidden="true"><span>Total</span></div>' +
     '<ul class="beverage-list">' + rows + '</ul>' +
     button('save-handover', 'Save Handover <span aria-hidden="true">✓</span>', 'primary wide') +
     '<p id="handover-message" role="status" hidden></p>' +

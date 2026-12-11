@@ -66,19 +66,21 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .beverage-icon-2, .beverage-icon-6 { background-position-x: 66.6667%; }
 .beverage-icon-3, .beverage-icon-7 { background-position-x: 100%; }
 .beverage-icon-4, .beverage-icon-5, .beverage-icon-6, .beverage-icon-7 { background-position-y: 100%; }
-.handover-panel { padding: 9px; }
+.handover-panel { --beverage-inset: clamp(28px, 12vw, 48px); --beverage-controls: 118px; padding: 9px; }
 .handover-intro { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 14px; background: linear-gradient(120deg, #f9e2ea, #f6d8e3); }
 .handover-intro .beverage-icon { width: 45px; height: 45px; }
 .handover-intro h2 { font-size: clamp(1.25rem, 5.1vw, 1.6rem); }
 .handover-intro p { margin-top: 3px; font-size: .81rem; line-height: 1.22; }
-.beverage-list { list-style: none; margin: 8px 0 0; padding: 0; border-radius: 12px; background: #fff8; box-shadow: var(--shadow); }
-.beverage-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; gap: 4px; align-items: center; padding: 3px 8px 3px 4px; border-bottom: 1px solid #eee0e5; min-height: 48px; }
+.beverage-column-title { width: var(--beverage-controls); margin: 6px var(--beverage-inset) 4px auto; text-align: center; color: var(--wine); font-size: .72rem; font-weight: 800; }
+.beverage-column-title span { display: inline-block; padding: 2px 8px; border-radius: 7px; background: #f6dfe8; }
+.beverage-list { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: #fff8; box-shadow: var(--shadow); }
+.beverage-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) var(--beverage-controls); gap: 4px; align-items: center; padding: 3px var(--beverage-inset) 3px 4px; border-bottom: 1px solid #eee0e5; min-height: 48px; }
 .beverage-row:last-child { border-bottom: 0; }
 .beverage-row .beverage-icon { width: 35px; height: 35px; }
 .beverage-row strong { min-width: 0; font-size: clamp(.77rem, 3.5vw, 1rem); line-height: 1.12; }
 .beverage-steps { display: grid; grid-template-columns: 33px 38px 33px; align-items: center; gap: 7px; }
-.beverage-steps button { width: 33px; min-height: 36px; border: 0; border-radius: 11px; background: linear-gradient(#fae8ee, #f2d0db); color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
-.beverage-row input { height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: #fffafb; font-size: 1.18rem; }
+.beverage-steps button { width: 33px; min-height: 36px; border: 1px solid #f4d6e1; border-radius: 10px; background: linear-gradient(#fff3f7, #f2d0db); box-shadow: inset 0 1px #fff9; color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
+.beverage-row input { height: 38px; padding: 2px; border: 1px solid #cfa2b2; border-radius: 8px; background: linear-gradient(#fffdfd, #faeef2); box-shadow: inset 0 1px 3px #72253c16; color: var(--deep); font-size: 1.18rem; }
 #handover-message { margin-top: 6px; color: var(--deep); text-align: center; font-size: .83rem; }
 .handover-dialog-actions { display: grid; gap: 7px; margin-top: 10px; }
 .handover-leave .dialog-heading::before { display: none; }
@@ -294,7 +296,7 @@ dialog::backdrop { background: #21121870; }
   .legend li, .summary li { font-size: .94rem; gap: 8px; }
 }
 @media (max-width: 360px) {
-  .beverage-row { grid-template-columns: 31px minmax(0, 1fr) auto; }
+  .beverage-row { grid-template-columns: 31px minmax(0, 1fr) var(--beverage-controls); }
   .beverage-row .beverage-icon { width: 31px; height: 31px; }
   .content { padding-inline: 8px; }
   .masthead { padding-inline: 14px; }
