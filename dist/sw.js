@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'galley-meals:' + scope + ':';
-const cacheName = prefix + '3';
+const cacheName = prefix + '4';
 const files = ['index.html', 'style.css', 'app.mjs', 'allocation.mjs', 'qr.js',
   'cabin.webp', 'cart.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, scope).href);
@@ -15,6 +15,24 @@ self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
     .filter(key => key.startsWith(prefix) && key !== cacheName)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+async function offlineReady() {
+  try {
+    const cache = await caches.open(cacheName);
+    const missing = (await Promise.all(urls.map(async url =>
+      await cache.match(url) ? null : new Request(url, { cache: 'reload' })))).filter(Boolean);
+    if (missing.length) await cache.addAll(missing);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'check-offline' || !event.source) return;
+  event.waitUntil(offlineReady().then(ready =>
+    event.source.postMessage({ type: 'offline-status', ready })));
 });
 
 self.addEventListener('fetch', event => {

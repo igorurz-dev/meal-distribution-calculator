@@ -18,6 +18,10 @@ Meal Totals reports entered counts and shows unallocated counts explicitly when 
 
 Visit the HTTPS site once online and allow it to finish loading. The service worker caches the application, including QR generation, cart art, and icons. Text uses the device's system fonts. Browser policies that disable service workers or clear site storage can prevent offline use or local retention. Installation is optional. Physical managed devices should be checked against their organization's browser policies.
 
+On an iPhone, open the site in Safari and choose **Share → Add to Home Screen**, with **Open as Web App** enabled if Safari shows that option. Launch the **Galley Meals** icon while connected and wait for **Ready for offline use** near the bottom of the page. Then enable Airplane Mode, reopen the app from its icon and check that a plan can be entered, calculated and reopened. Repeat the online launch on each device. The installed app opens in standalone mode without Safari's address bar.
+
+Cloudflare Pages can deploy the existing `dist/` directory with no build command. For a Git-connected project select this repository, the `main` branch and `dist` as the build output directory. For a Direct Upload project, deploy the same directory with `npx wrangler pages deploy dist --project-name <project> --branch main` from an authorized Cloudflare session. The share sheet generates its QR from the origin on which the app is opened.
+
 Edit the static files in `dist/`. If cached files change, increment the cache version in `dist/sw.js`. Commit and push to this repository's `main`, then publish the static subtree with `git subtree push --prefix dist origin gh-pages`. GitHub Pages serves the root of `gh-pages`. The browser picks up the new cache through the service worker lifecycle.
 
 Run the allocation and browser checks:

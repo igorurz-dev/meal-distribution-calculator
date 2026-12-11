@@ -25,6 +25,17 @@ test('full service plan, share, persistence and offline use', async ({ page, con
     });
   });
   await page.goto('./');
+  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 30_000 });
+  const install = await page.evaluate(async () => {
+    const manifest = document.querySelector('link[rel="manifest"]');
+    const response = await fetch(manifest.href);
+    return {
+      display: (await response.json()).display,
+      standalone: document.querySelector('meta[name="apple-mobile-web-app-capable"]').content,
+      icon: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'),
+    };
+  });
+  expect(install).toEqual({ display: 'standalone', standalone: 'yes', icon: './icon-192.png' });
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
   await page.getByRole('button', { name: '4', exact: true }).click();
@@ -100,6 +111,7 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   });
   await context.setOffline(true);
   await page.reload();
+  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Rows for L1' })).toHaveValue('1–12');
   await page.goto(decoded.data);
   await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
@@ -118,4 +130,21 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await page.getByRole('button', { name: 'Yes', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('');
   expect(errors).toEqual([]);
+});
+
+test('offline status is hidden when a required cached asset is unavailable', async ({ page, context }) => {
+  await page.goto('./');
+  const ready = page.getByText('Ready for offline use', { exact: true });
+  await expect(ready).toBeVisible({ timeout: 30_000 });
+  await context.setOffline(true);
+  await page.evaluate(async () => {
+    const asset = new URL('./icon-512.png', location.href);
+    const cacheName = (await caches.keys()).find(name => name.startsWith('galley-meals:'));
+    await (await caches.open(cacheName)).delete(asset.href);
+    navigator.serviceWorker.controller.postMessage({ type: 'check-offline' });
+  });
+  await expect(ready).toBeHidden();
+  await context.setOffline(false);
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'check-offline' }));
+  await expect(ready).toBeVisible();
 });
