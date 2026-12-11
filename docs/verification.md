@@ -15,3 +15,7 @@ The [public site](https://igorurz-dev.github.io/meal-distribution-calculator/) s
 - [Cart naming](screenshots/04-rename.png)
 - [Reset confirmation](screenshots/05-reset.png)
 - [Share sheet](screenshots/06-share.png) and [QR image](screenshots/qr.png)
+
+## iPhone PWA update — 11 December 2026
+
+Ten Playwright tests passed on the public GitHub Pages build across the five browser profiles. The update verified the standalone manifest and Safari metadata, the offline indicator after installation of the offline cache, and the indicator turning off while a required asset was missing and returning after its recovery. The suite also reopened the saved service plan and calculated again with networking disabled. The screenshots above were captured from the updated mobile build. iPhone Home Screen launch and Airplane Mode on a physical managed phone require an on-device check.
