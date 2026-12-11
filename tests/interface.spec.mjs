@@ -21,6 +21,30 @@ async function noHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
+test('the first mobile opening fills the visible viewport', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('iPhone'), 'iPhone viewport regression');
+  const standalone = info.project.name === 'iPhone';
+  await page.goto(standalone ? './' : './?open=start');
+  await expect(page.getByRole('heading', { name: 'Galley Meals' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('');
+  if (standalone) {
+    await page.addStyleTag({ content: ':root { --safe-top: 47px; --safe-bottom: 34px; }' });
+  }
+  const geometry = () => page.evaluate(() => {
+    const height = window.visualViewport?.height ?? innerHeight;
+    const panel = document.querySelector('.start-panel').getBoundingClientRect();
+    const reset = document.querySelector('.start-panel .outline').getBoundingClientRect();
+    return { panelOffset: Math.abs(panel.bottom - height), reset: reset.bottom, height };
+  });
+  await expect.poll(async () => (await geometry()).panelOffset).toBeLessThan(2);
+  const start = await geometry();
+  expect(start.reset).toBeLessThanOrEqual(start.height - (standalone ? 34 : 0));
+  if (!standalone) {
+    await page.setViewportSize({ width: 390, height: 710 });
+    await expect.poll(async () => (await geometry()).panelOffset).toBeLessThan(2);
+  }
+});
+
 test('full service plan, share, persistence and offline use', async ({ page, context, baseURL }, info) => {
   const project = info.project.name;
   if (project === 'iPhone' && screenshots) test.setTimeout(240_000);
@@ -115,6 +139,8 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await page.getByRole('button', { name: 'Calculate Distribution' }).click();
   await expect(page.getByRole('heading', { name: 'Service Plan' })).toBeVisible();
   await expect(page.locator('.cart-grid')).toHaveCSS('background-repeat', 'repeat-y');
+  await expect(page.locator('.cart-grid')).toHaveCSS('background-size', '2px 13px');
+  await expect(page.locator('.plan-divider .cabin-plane')).toBeVisible();
   await expect(page.locator('.plan-card').first().locator('.cart-meals strong')).toHaveText(['8', '15', '15']);
   await expect(page.getByText('Free tray spaces')).toBeVisible();
   await expect(page.getByText('All meals').locator('..')).toContainText('129');

@@ -146,7 +146,7 @@ function card(cart, id, plan) {
     number('Tray capacity for ' + escape(cart.name), 'capacity', cart.capacity, maxNumber, extra) + '</label>';
   const step = (action, sign, label) => button(action, sign, '', extra + ' aria-label="' + label + ' for ' + escape(cart.name) + '"');
   return '<article class="cart-edit' + hand + '">' + cartImage + '<div class="cart-config">' + name + capacity +
-    '<div class="special">Special meals per cart<div class="stepper">' + step('special-minus', '−', 'Fewer special meals') +
+    '<div class="special"><span class="special-label">Special meals per cart</span><div class="stepper">' + step('special-minus', '−', 'Fewer special meals') +
     '<output>' + cart.special + '</output>' + step('special-plus', '+', 'More special meals') + '</div></div>' +
     '</div>' + button('edit-spml', 'Specify SPML <span class="specified-count">' + spmlCount(cart) + '</span>' + chevron,
       'specify-spml', extra + ' aria-label="Specify SPML for ' + escape(cart.name) + '"') +
@@ -245,7 +245,10 @@ function render() {
       calculated = { signature, allocation: distribute(state.meals, carts) };
     }
     const { allocation } = calculated;
-    content = cartGrid(allocation.result) + totals(allocation) + specialSummary(carts) + resetButton();
+    const divider = carts.length > 1
+      ? '<div class="plan-divider" aria-hidden="true"><span class="cabin-plane"></span></div>' : '';
+    content = divider +
+      cartGrid(allocation.result) + totals(allocation) + specialSummary(carts) + resetButton();
   } else {
     content = state.page === 2 ? setup() : start();
   }
@@ -544,6 +547,17 @@ if (new URLSearchParams(location.search).has('open')) {
   history.replaceState(null, '', shareUrl.pathname);
 }
 render();
+if (window.visualViewport) {
+  const viewport = window.visualViewport;
+  function syncViewport() {
+    if (viewport.scale === 1) {
+      app.style.setProperty('--visible-height', Math.round(viewport.height) + 'px');
+    }
+  }
+  viewport.addEventListener('resize', syncViewport);
+  window.addEventListener('pageshow', syncViewport);
+  syncViewport();
+}
 if ('serviceWorker' in navigator) {
   const worker = navigator.serviceWorker;
   function checkOffline() {
