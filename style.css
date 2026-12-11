@@ -25,7 +25,7 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
   min-height: 100svh;
   margin: auto;
   background:
-    linear-gradient(#3709174d, transparent 42%, #a14866 100%) center top / 100% 280px no-repeat,
+    linear-gradient(#3709174d, transparent 42%, #a55b73 100%) center top / 100% 280px no-repeat,
     url("./cabin.webp") center top / 100% 280px no-repeat,
     linear-gradient(#2d0715, #721535 125px, #b26d83 320px, #f0dce1 570px, #f7edef 780px);
   box-shadow: 0 0 55px #44092023;
@@ -90,7 +90,8 @@ input[inputmode=numeric] { text-align: center; font-weight: 760; }
 .cart-edit > img { width: clamp(18px, 6.1vw, 37px); }
 .cart-config { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 2px; }
 .cart-name { border: 0; padding: 2px 4px; background: #fae8ed; border-radius: 9px; font-weight: 800; color: var(--deep); min-height: 41px; overflow-wrap: anywhere; line-height: 1; }
-.cart-name .symbol { margin-left: 3px; }
+.chevron { display: inline-block; width: .43em; height: .43em; margin: 0 .12em .18em .35em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.side-labels b, .plane { font-family: "Segoe UI Symbol", Arial, sans-serif; }
 .capacity { text-align: center; font-size: .67rem; line-height: 1.08; }
 .capacity input { display: block; margin-top: 2px; padding: 3px 1px; font-size: .88rem; min-height: 29px; }
 .special { grid-column: 1 / -1; text-align: center; font-size: .68rem; }
