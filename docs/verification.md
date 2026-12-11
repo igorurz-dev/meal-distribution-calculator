@@ -18,4 +18,8 @@ The [public site](https://igorurz-dev.github.io/meal-distribution-calculator/) s
 
 ## iPhone PWA update — 11 December 2026
 
-Ten Playwright tests passed on the public GitHub Pages build across the five browser profiles. The update verified the standalone manifest and Safari metadata, the offline indicator after installation of the offline cache, and the indicator turning off while a required asset was missing and returning after its recovery. The suite also reopened the saved service plan and calculated again with networking disabled. The screenshots above were captured from the updated mobile build. iPhone Home Screen launch and Airplane Mode on a physical managed phone require an on-device check.
+Ten Playwright tests passed on the public GitHub Pages build across the five browser profiles. The update verified the standalone manifest and Safari metadata, the offline indicator after installation of the offline cache, and the indicator turning off while a required asset was missing and returning after its recovery. The suite also reopened the saved service plan and calculated again with networking disabled. iPhone Home Screen launch and Airplane Mode on a physical managed phone require an on-device check.
+
+## Cloudflare Pages — 11 December 2026
+
+The [permanent Cloudflare Pages site](https://meal-distribution-calculator.pages.dev/) served the release over HTTPS without sign-in. All four Playwright tests passed on the production address using iPhone/WebKit and Android/Chromium profiles. The tests decoded the [crew QR](screenshots/qr.png) to the production start screen, confirmed standalone metadata, reopened the saved plan offline, and checked that the indicator disappeared when a required cached resource was missing and returned after recovery. The screenshots above were captured on the new primary site.

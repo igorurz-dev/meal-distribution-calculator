@@ -1,6 +1,6 @@
 # Meal Distribution Calculator
 
-Open [the public calculator](https://igorurz-dev.github.io/meal-distribution-calculator/) in a browser and select the number of carts. Enter regular-meal counts, cart capacities, and special meals, then choose **Calculate Distribution**. Use **Rows** on the Service Plan to record seat rows.
+Open [the public calculator](https://meal-distribution-calculator.pages.dev/) in a browser and select the number of carts. Enter regular-meal counts, cart capacities, and special meals, then choose **Calculate Distribution**. Use **Rows** on the Service Plan to record seat rows.
 
 The plan stays in local storage. The QR code contains the site URL with a start-screen flag. Opening it on a device with an existing plan returns to the first screen with that device's values available. Reset requires confirmation. The form supports 1–200 carts and whole-number counts up to 999,999,999 per field.
 
@@ -20,9 +20,9 @@ Visit the HTTPS site once online and allow it to finish loading. The service wor
 
 On an iPhone, open the site in Safari and choose **Share → Add to Home Screen**, with **Open as Web App** enabled if Safari shows that option. Launch the **Galley Meals** icon while connected and wait for **Ready for offline use** near the bottom of the page. Then enable Airplane Mode, reopen the app from its icon and check that a plan can be entered, calculated and reopened. Repeat the online launch on each device. The installed app opens in standalone mode without Safari's address bar.
 
-Cloudflare Pages can deploy the existing `dist/` directory with no build command. For a Git-connected project select this repository, the `main` branch and `dist` as the build output directory. For a Direct Upload project, deploy the same directory with `npx wrangler pages deploy dist --project-name <project> --branch main` from an authorized Cloudflare session. The share sheet generates its QR from the origin on which the app is opened.
+The primary site is a Cloudflare Pages Direct Upload project. Run `npx wrangler pages deploy dist --project-name meal-distribution-calculator --branch main` from an authorized Cloudflare session. No build is required. The [crew QR](screenshots/qr.png) opens the permanent production address. The in-app share sheet generates its QR from the current site's address.
 
-Edit the static files in `dist/`. If cached files change, increment the cache version in `dist/sw.js`. Commit and push to this repository's `main`, then publish the static subtree with `git subtree push --prefix dist origin gh-pages`. GitHub Pages serves the root of `gh-pages`. The browser picks up the new cache through the service worker lifecycle.
+Edit the static files in `dist/`. If cached files change, increment the cache version in `dist/sw.js`. Commit and push to this repository's `main`, then deploy to Cloudflare Pages. To update the [original GitHub Pages address](https://igorurz-dev.github.io/meal-distribution-calculator/), publish the static subtree with `git subtree push --prefix dist origin gh-pages`. Each address keeps its own local plans and offline cache.
 
 Run the allocation and browser checks:
 
