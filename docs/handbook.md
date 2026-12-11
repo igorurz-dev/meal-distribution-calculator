@@ -6,6 +6,10 @@ Use **Specify SPML** to optionally break a cart’s SPML total down by code. The
 
 The plan stays in local storage. The QR code contains the site URL with a start-screen flag. Opening it on a device with an existing plan returns to the first screen with that device's values available. Reset requires confirmation. The form supports 1–200 carts and whole-number counts up to 999,999,999 per field.
 
+## Handover Form
+
+Switch from **Meal Count** to **Handover Form** using the tabs beneath the app name. Tap the minus or plus beside a beverage, or enter the quantity directly in its **Total** field. **Save Handover** stores the seven counts on the device. Leaving with edits offers **Save & Go Back**, **Discard & Go Back**, or **Cancel**. Discard clears the handover counts, and **Reset** also clears them after confirmation. Handover and Meal Count persist and reset independently.
+
 ## Distribution
 
 For cart \(i\), available regular-meal capacity is \(s_i = c_i - p_i\), where \(c_i\) is tray capacity and \(p_i\) is the number of SPML. The calculator requests a correction if \(p_i > c_i\).

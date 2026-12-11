@@ -1,11 +1,14 @@
 import { apportion, distribute } from './allocation.mjs';
 import { specialMealBreakdown, specialMealCodes, specifiedMeals } from './special-meals.mjs';
+import { beverageIcon, createHandover, renderHandover } from './handover.mjs';
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const key = 'galley-meal-plan-v1';
 const maxNumber = 999999999;
 const maxCarts = 200;
+const handover = createHandover(() => localStorage);
+let handoverOpen = false;
 const initial = () => ({ page: 1, count: 0, carts: [], hand: null, meals: [0, 0, 0], fish: false, sweet: false, rowRanges: {} });
 let state = initial();
 try {
@@ -86,15 +89,24 @@ function go(page) {
 function header() {
   const date = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
     .format(new Date()).toUpperCase();
+  const brand = '<div class="brand"><h1>Galley Meals</h1><p>The app made from crew to crew</p></div>';
   return '<header class="masthead"><div class="topline">' +
-    (state.page === 1
+    (state.page === 1 && !handoverOpen
       ? '<p class="greeting">Hello, Galley Operator,<br>From Russia with love ❤️</p>'
       : button('back', icon('‹') + ' Back', 'back')) +
+    (handoverOpen ? brand : '') +
     '<button class="share" type="button" data-action="share"><span class="qr-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
     '<span class="share-label"><i class="share-arrow" aria-hidden="true"></i>Share to others</span></button></div>' +
-    (state.page === 1 ? '<div class="brand"><h1>Galley Meals</h1><p>The app made from crew to crew</p></div>' : '') +
+    (state.page === 1 && !handoverOpen ? brand : '') +
     (state.page === 3 ? '<div class="plan-title"><h1>Service Plan</h1><span class="plane" aria-hidden="true"></span><time>' + date + '</time></div>' : '') +
     '</header>';
+}
+
+function toolTabs() {
+  return '<nav class="tool-tabs" aria-label="Galley tools">' +
+    button('meal-count-tab', cartImage + 'Meal Count', '', 'aria-pressed="' + !handoverOpen + '"') +
+    button('handover-tab', beverageIcon(0) + 'Handover Form', '', 'aria-pressed="' + handoverOpen + '"') +
+    '</nav>';
 }
 
 function countPicker() {
@@ -238,7 +250,9 @@ function specialSummary(carts) {
 let calculated;
 function render() {
   let content;
-  if (state.page === 3) {
+  if (handoverOpen) {
+    content = renderHandover(handover.counts, button, number);
+  } else if (state.page === 3) {
     const carts = activeCarts();
     const signature = JSON.stringify([state.meals, carts.map(cart => [cart.capacity, cart.special])]);
     if (signature !== calculated?.signature) {
@@ -252,8 +266,8 @@ function render() {
   } else {
     content = state.page === 2 ? setup() : start();
   }
-  app.dataset.page = state.page;
-  app.innerHTML = header() + '<div class="content">' + content + '</div>';
+  app.dataset.page = handoverOpen ? 'handover' : state.page;
+  app.innerHTML = header() + (state.page === 1 ? toolTabs() : '') + '<div class="content">' + content + '</div>';
 }
 
 function showDialog(title, html, centered = false) {
@@ -400,6 +414,47 @@ function updateCount(count) {
   }
 }
 
+function leaveHandover() {
+  if (handover.dirty) {
+    showDialog('Save changes before leaving?', '<div class="handover-dialog-actions">' +
+      button('save-and-leave', 'Save & Go Back', 'primary') +
+      button('discard-and-leave', 'Discard & Go Back', 'outline') +
+      button('close', 'Cancel', 'outline', 'autofocus') + '</div>', true);
+    dialog.classList.add('handover-leave');
+    return;
+  }
+  handoverOpen = false;
+  go(1);
+}
+
+function handoverMessage(text) {
+  const message = app.querySelector('#handover-message');
+  message.textContent = text;
+  message.hidden = !text;
+}
+
+function saveHandover({ clear = false, leave = false } = {}) {
+  if (dialog.open) dialog.close();
+  if (!handover.save(clear)) {
+    handoverMessage('Unable to save on this device.');
+    return;
+  }
+  if (leave) {
+    handoverOpen = false;
+    go(1);
+  } else if (clear) {
+    render();
+  } else {
+    handoverMessage('Handover saved.');
+  }
+}
+
+function updateBeverage(index, value, field) {
+  handover.set(index, value);
+  field.value = handover.counts[index];
+  handoverMessage('');
+}
+
 document.addEventListener('click', async event => {
   const target = event.target.closest('button[data-action]');
   if (!target) {
@@ -408,7 +463,34 @@ document.addEventListener('click', async event => {
   }
   const { action, id, count, name, code } = target.dataset;
   switch (action) {
-    case 'back': go(state.page - 1); break;
+    case 'back':
+      if (handoverOpen) leaveHandover();
+      else go(state.page - 1);
+      break;
+    case 'handover-tab':
+      if (!handoverOpen) {
+        handover.open();
+        handoverOpen = true;
+        render();
+        window.scrollTo(0, 0);
+      }
+      break;
+    case 'meal-count-tab': if (handoverOpen) leaveHandover(); break;
+    case 'beverage-minus':
+    case 'beverage-plus': {
+      const index = Number(id);
+      const value = handover.counts[index] + (action === 'beverage-plus' ? 1 : -1);
+      updateBeverage(index, value, target.closest('.beverage-row').querySelector('input'));
+      break;
+    }
+    case 'save-handover': saveHandover(); break;
+    case 'save-and-leave': saveHandover({ leave: true }); break;
+    case 'discard-and-leave': saveHandover({ clear: true, leave: true }); break;
+    case 'reset-handover':
+      showDialog('Are you sure you want to reset?', '<div class="dialog-actions">' +
+        button('confirm-handover-reset', 'Yes', 'primary') + button('close', 'No', 'outline', 'autofocus') + '</div>', true);
+      break;
+    case 'confirm-handover-reset': saveHandover({ clear: true }); break;
     case 'continue':
       if (state.count) go(2);
       else app.querySelector('[data-field=count]').focus();
@@ -487,6 +569,12 @@ document.addEventListener('input', event => {
   const input = event.target;
   const { field, id, max } = input.dataset;
   if (!field) return;
+  if (field === 'beverage') {
+    const text = input.value.trim();
+    updateBeverage(Number(id), /^\d+$/.test(text) ? Number(text) : 0, input);
+    if (!text) input.value = '';
+    return;
+  }
   if (field === 'rows') {
     cartAt(id).rows = input.value;
     cartAt(id).overrideRows = true;

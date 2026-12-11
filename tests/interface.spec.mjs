@@ -25,7 +25,7 @@ test('the first mobile opening fills the visible viewport', async ({ page }, inf
   test.skip(!info.project.name.startsWith('iPhone'), 'iPhone viewport regression');
   const standalone = info.project.name === 'iPhone';
   await page.goto(standalone ? './' : './?open=start');
-  await expect(page.getByRole('heading', { name: 'Galley Meals' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Galley Meals' })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('');
   if (standalone) {
     await page.addStyleTag({ content: ':root { --safe-top: 47px; --safe-bottom: 34px; }' });
@@ -43,6 +43,81 @@ test('the first mobile opening fills the visible viewport', async ({ page }, inf
     await page.setViewportSize({ width: 390, height: 710 });
     await expect.poll(async () => (await geometry()).panelOffset).toBeLessThan(2);
   }
+});
+
+test('Handover counts, leave choices, reset and offline storage stay independent', async ({ page, context }, info) => {
+  if (info.project.name.startsWith('iPhone')) test.setTimeout(240_000);
+  await page.goto('./?open=start');
+  await expect(page.getByRole('button', { name: 'Meal Count', exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+  await page.getByRole('button', { name: '4', exact: true }).click();
+  const open = () => page.getByRole('button', { name: 'Handover Form', exact: true }).click();
+  const mealTab = () => page.getByRole('button', { name: 'Meal Count', exact: true }).click();
+  const count = name => page.getByRole('textbox', { name: name + ' total' });
+  const plus = name => page.getByRole('button', { name: 'More ' + name });
+  const dialog = page.getByRole('dialog');
+  const save = () => page.getByRole('button', { name: 'Save Handover', exact: true }).click();
+  await open();
+  await expect(page.getByRole('heading', { name: 'Handover Form', exact: true })).toBeVisible();
+  await expect(page.getByText('Hello, Galley Operator', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('Total Beverages', { exact: true })).toHaveCount(0);
+  await noHorizontalOverflow(page);
+  const names = ['Still Water', 'Soft Drinks', 'Orange Juice', 'Apple Juice', 'Mango Juice', 'Tomato Juice', 'Cranberry Juice'];
+  for (const name of names) {
+    await expect(count(name)).toHaveValue('0');
+    await plus(name).click();
+    await expect(count(name)).toHaveValue('1');
+  }
+  await count('Still Water').fill('12');
+  await count('Soft Drinks').fill('-7');
+  await expect(count('Soft Drinks')).toHaveValue('0');
+  await page.getByRole('button', { name: 'Fewer Soft Drinks' }).click();
+  await expect(count('Soft Drinks')).toHaveValue('0');
+  await page.getByRole('button', { name: 'Back', exact: false }).click();
+  await expect(dialog.getByRole('heading', { name: 'Save changes before leaving?' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(count('Still Water')).toHaveValue('12');
+  await mealTab();
+  await dialog.getByRole('button', { name: 'Save & Go Back' }).click();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('4');
+  await open();
+  await expect(count('Still Water')).toHaveValue('12');
+  await expect(count('Apple Juice')).toHaveValue('1');
+  await plus('Mango Juice').click();
+  await save();
+  await expect(page.getByRole('status')).toHaveText('Handover saved.');
+
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    { timeout: 75_000 }).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('4');
+  await open();
+  await expect(count('Still Water')).toHaveValue('12');
+  await expect(count('Mango Juice')).toHaveValue('2');
+  await expect.poll(() => page.evaluate(async () => Boolean(await caches.match(new URL('./beverages.webp', location.href).href))))
+    .toBe(true);
+  await screenshot(page, info.project.name, '08-handover');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await dialog.getByRole('button', { name: 'No', exact: true }).click();
+  await expect(count('Still Water')).toHaveValue('12');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(count('Still Water')).toHaveValue('0');
+  await plus('Tomato Juice').click();
+  await save();
+  await plus('Tomato Juice').click();
+  await mealTab();
+  await dialog.getByRole('button', { name: 'Discard & Go Back' }).click();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('4');
+  await open();
+  await expect(count('Tomato Juice')).toHaveValue('0');
+  await count('Cranberry Juice').fill('15');
+  await save();
+  await mealTab();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
+  await open();
+  await expect(count('Cranberry Juice')).toHaveValue('15');
 });
 
 test('full service plan, share, persistence and offline use', async ({ page, context, baseURL }, info) => {

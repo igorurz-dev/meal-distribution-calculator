@@ -50,6 +50,39 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .brand { text-align: center; margin: 17px 0 0; }
 .brand h1 { font-size: clamp(13px, 3.7vw, 21px); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .brand p { margin-top: 3px; font-size: .9rem; font-style: italic; }
+.tool-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 13px 7px; padding: 4px; border: 1px solid #fff9; border-radius: 24px; background: #fbf0f3; box-shadow: 0 3px 10px #3d092935; }
+.tool-tabs button { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 39px; border: 0; border-radius: 20px; padding: 3px; background: transparent; color: var(--deep); font-weight: 750; font-size: clamp(.72rem, 3.6vw, .95rem); line-height: 1; }
+.tool-tabs button[aria-pressed="true"] { background: linear-gradient(145deg, #a5164a, #76092e); color: white; box-shadow: inset 0 1px #fab4ce66, 0 2px 5px #620b3040; }
+.tool-tabs .trolley, .tool-tabs .beverage-icon { width: 29px; height: 27px; flex: none; }
+.tool-tabs .beverage-icon { height: 29px; }
+#app[data-page="handover"] .masthead { padding-inline: 14px; }
+#app[data-page="handover"] .topline { align-items: start; gap: 5px; }
+#app[data-page="handover"] .back { padding-inline: 8px; }
+#app[data-page="handover"] .brand { margin: 5px 0 0; min-width: 0; flex: 1; }
+#app[data-page="handover"] .brand p { font-size: clamp(.63rem, 2.94vw, .86rem); }
+#app[data-page="handover"] .share { font-size: clamp(.60rem, 2.9vw, .78rem); }
+.beverage-icon { display: block; width: 36px; height: 36px; flex: none; background: url("./beverages.webp") 0 0 / 400% 200% no-repeat; }
+.beverage-icon-1, .beverage-icon-5 { background-position-x: 33.3333%; }
+.beverage-icon-2, .beverage-icon-6 { background-position-x: 66.6667%; }
+.beverage-icon-3, .beverage-icon-7 { background-position-x: 100%; }
+.beverage-icon-4, .beverage-icon-5, .beverage-icon-6, .beverage-icon-7 { background-position-y: 100%; }
+.handover-panel { padding: 9px; }
+.handover-intro { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 14px; background: linear-gradient(120deg, #f9e2ea, #f6d8e3); }
+.handover-intro .beverage-icon { width: 45px; height: 45px; }
+.handover-intro h2 { font-size: clamp(1.25rem, 5.1vw, 1.6rem); }
+.handover-intro p { margin-top: 3px; font-size: .81rem; line-height: 1.22; }
+.beverage-column-title { width: 64px; margin: 7px 0 2px auto; font-weight: 750; font-size: .72rem; text-align: center; }
+.beverage-list { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: #fff8; box-shadow: var(--shadow); }
+.beverage-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto 64px; gap: 4px; align-items: center; padding: 3px 0 3px 4px; border-bottom: 1px solid #eee0e5; min-height: 48px; }
+.beverage-row:last-child { border-bottom: 0; }
+.beverage-row .beverage-icon { width: 35px; height: 35px; }
+.beverage-row strong { min-width: 0; font-size: clamp(.77rem, 3.5vw, 1rem); line-height: 1.12; }
+.beverage-steps { display: flex; gap: 4px; }
+.beverage-steps button { width: 33px; min-height: 36px; border: 0; border-radius: 11px; background: linear-gradient(#fae8ee, #f2d0db); color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
+.beverage-row input { min-height: 36px; padding: 3px 2px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 1.18rem; }
+#handover-message { margin-top: 6px; color: var(--deep); text-align: center; font-size: .83rem; }
+.handover-dialog-actions { display: grid; gap: 7px; margin-top: 10px; }
+.handover-leave .dialog-heading::before { display: none; }
 .back { background: linear-gradient(#d87c9a69, #a2234c66); color: white; box-shadow: inset 0 1px #fff4, 0 3px 8px #31051666; border: 1px solid #e7a5b9; border-radius: 30px; min-height: 43px; padding: 0 14px; }
 .back .symbol { font-size: 1.5em; vertical-align: -.07em; }
 .content { padding: 0 13px; }
@@ -262,6 +295,9 @@ dialog::backdrop { background: #21121870; }
   .legend li, .summary li { font-size: .94rem; gap: 8px; }
 }
 @media (max-width: 360px) {
+  .beverage-row { grid-template-columns: 31px minmax(0, 1fr) auto 54px; }
+  .beverage-row .beverage-icon { width: 31px; height: 31px; }
+  .beverage-column-title { width: 54px; }
   .content { padding-inline: 8px; }
   .masthead { padding-inline: 14px; }
   .meal-label > span { flex-direction: column; }
@@ -279,10 +315,11 @@ dialog::backdrop { background: #21121870; }
   .start-panel .count-stepper { margin: 0 auto; width: min(100%, 270px); }
 }
 @media (max-width: 459px) and (min-height: 730px) {
-  .start-panel { padding: clamp(17px, 2.7svh, 24px) 15px max(6px, var(--safe-bottom)); }
+  .start-panel { padding: clamp(17px, 2.35svh, 24px) 15px max(6px, var(--safe-bottom)); }
   .start-panel .hero-cart { height: clamp(81px, 11svh, 96px); margin-bottom: 7px; }
   .start-panel .presets { margin-top: 9px; }
-  .start-panel .hint { margin-bottom: 7px; }
+  .start-panel .hint { margin-bottom: 5px; }
+  .beverage-row { min-height: 51px; }
   .start-panel .wide { margin-top: 4px; }
   #app[data-page="2"] .cart-panel { padding: 0 8px 10px; }
   #app[data-page="2"] .meal-form { padding-block: clamp(13px, 1.9svh, 18px); }
@@ -292,9 +329,16 @@ dialog::backdrop { background: #21121870; }
   #app[data-page="1"] .masthead { padding-top: calc(var(--safe-top) + 9px); padding-bottom: 9px; }
   #app[data-page="1"] .brand { margin-top: 8px; }
   .start-panel { gap: 2px; padding-block: 9px max(6px, var(--safe-bottom)); }
+  .start-panel .hero-cart { height: 57px; margin-bottom: 8px; }
+  .start-panel .hero-cart .trolley { height: 65px; }
+  .start-panel h2 { font-size: 25px; }
   .start-panel .presets { margin-top: 9px; }
+  .start-panel .preset { padding-block: 5px; }
+  .start-panel .preset .trolley { height: 31px; }
   .start-panel .divider { margin-block: 9px; }
-  .start-panel .hint { margin-bottom: 9px; }
+  .start-panel .hint { margin-bottom: 6px; }
+  .start-panel .count-stepper input { height: 42px; }
+  #app[data-page="1"] .tool-tabs button { min-height: 37px; }
   .start-panel .wide { min-height: 44px; margin-top: 7px; }
 }
 @media (max-width: 459px) {
