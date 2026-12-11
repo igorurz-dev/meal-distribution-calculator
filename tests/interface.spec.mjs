@@ -63,7 +63,7 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await page.getByRole('button', { name: 'L1', exact: true }).click();
   await screenshot(page, project, '04-rename');
   await page.getByRole('textbox', { name: 'Other name' }).fill('Forward Left');
-  await page.getByRole('button', { name: 'SET' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'SET', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Forward Left', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Forward Left', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'L1', exact: true }).click();

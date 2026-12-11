@@ -33,6 +33,7 @@ const number = (name, field, value, maximum = maxNumber, extra = '') =>
   '" maxlength="' + String(maximum).length + '" data-max="' + maximum + '" data-field="' + field +
   '" value="' + (value ?? '') + '" ' + extra + '>';
 const icon = name => '<span class="symbol" aria-hidden="true">' + name + '</span>';
+const chevron = '<span class="chevron" aria-hidden="true"></span>';
 const newCart = name => ({ name, capacity: 40, special: 0, rows: '' });
 const cartAt = id => id === 'hand' ? state.hand : state.carts[Number(id)];
 const activeCarts = () => [...state.carts.slice(0, state.count - state.count % 2), ...(state.count % 2 ? [state.hand] : [])];
@@ -69,7 +70,7 @@ function header() {
     '<button class="share" type="button" data-action="share"><span class="qr-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
     '<span><b aria-hidden="true">⤴</b> Share to others</span></button></div>' +
     (state.page === 1 ? '<div class="brand"><h1>Meal Distribution Calculator</h1><p>The app made from crew to crew</p></div>' : '') +
-    (state.page === 3 ? '<div class="plan-title"><h1>Service Plan</h1><span class="plane" aria-hidden="true">✈</span><time>' + date + '</time></div>' : '') +
+    (state.page === 3 ? '<div class="plan-title"><h1>Service Plan</h1><span class="plane" aria-hidden="true">✈︎</span><time>' + date + '</time></div>' : '') +
     '</header>';
 }
 
@@ -106,7 +107,7 @@ function mealForm() {
 }
 
 function card(cart, id, plan) {
-  const name = button('rename', escape(cart.name) + icon('⌄'), 'cart-name', 'data-id="' + id + '"');
+  const name = button('rename', escape(cart.name) + chevron, 'cart-name', 'data-id="' + id + '"');
   const hand = id === 'hand' ? ' hand' : '';
   if (plan) {
     return '<article class="panel plan-card' + hand + '"><div class="cart-heading">' + cartImage + name +
@@ -135,8 +136,8 @@ function cartGrid(result) {
 
 function setup() {
   return mealForm() + '<section class="panel cart-panel">' +
-    button('change-count', icon('🛒') + 'Carts: ' + state.count + icon('⌄'), 'count-badge') +
-    '<div class="side-labels"><span>Left Side (L)</span><b aria-hidden="true">✈</b><span>Right Side (R)</span></div>' +
+    button('change-count', icon('🛒') + 'Carts: ' + state.count + chevron, 'count-badge') +
+    '<div class="side-labels"><span>Left Side (L)</span><b aria-hidden="true">✈︎</b><span>Right Side (R)</span></div>' +
     cartGrid() + '</section>' +
     '<p id="validation" class="validation" role="alert" hidden></p>' +
     button('calculate', icon('▤') + 'Calculate Distribution' + icon('→'), 'wide primary') + resetButton();
@@ -171,8 +172,8 @@ function totals(allocation) {
   return '<section class="panel totals"><h2>Meal Totals</h2><div class="totals-top"><div class="pie" aria-hidden="true"' +
     (regular ? ' style="background:conic-gradient(' + segments.join(',') + ')"' : '') +
     '>' + sliceLabels + '</div><ul class="legend">' + legend + '</ul></div><ul class="summary">' +
-    summary('♜', 'Regular meals', regular) + summary('☆', 'Special meals (SPML)', special) +
-    summary('♧', 'All meals', regular + special, 'all-meals') +
+    summary('🍴', 'Regular meals', regular) + summary('☆', 'Special meals (SPML)', special) +
+    summary('🍽️', 'All meals', regular + special, 'all-meals') +
     (free ? summary('＋', 'Free tray spaces', free) : '') + shortage + '</ul>' +
     (regular ? '<p>Percentages are rounded to whole numbers and add up to 100%.</p>' : '') + '</section>';
 }

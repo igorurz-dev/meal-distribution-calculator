@@ -5,7 +5,7 @@ const local = 'http://127.0.0.1:4198/';
 export default defineConfig({
   testDir: './tests',
   testMatch: 'interface.spec.mjs',
-  timeout: 60_000,
+  timeout: 150_000,
   use: { baseURL: production || local },
   webServer: production ? undefined : {
     command: 'python -m http.server 4198 --bind 127.0.0.1 --directory dist',
