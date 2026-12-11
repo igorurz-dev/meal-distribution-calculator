@@ -287,21 +287,25 @@ function showSpecialMeals(id) {
     countButton('spml-total-plus', '+', 'Increase total SPML') + '</div></div>' +
     '<div class="spml-notice" hidden><p role="alert"></p>' +
     button('spml-accept', 'Increase total', 'outline', 'hidden') + '</div>' +
-    '<div class="spml-filters"><input type="search" aria-label="Search SPML codes" placeholder="Search codes" data-field="spml-search" autocomplete="off">' +
-    '<label><input type="checkbox" data-field="spml-filter"> Selected only</label></div>' +
+    '<div class="spml-filters"><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off">' +
+    '<label><input type="checkbox" data-field="spml-filter"> Show selected only</label></div>' +
     '<div id="spml-codes" class="spml-codes"></div>' +
     '<form id="spml-add"><input aria-label="Custom SPML code" placeholder="Add a code" maxlength="10" ' +
     'autocapitalize="characters" spellcheck="false" required><button class="outline">Add</button></form>' +
     '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
-    escape(cart.notes ?? '') + '</textarea></label>' + button('close', 'Done', 'primary wide'));
+    escape(cart.notes ?? '') + '</textarea></label>' +
+    '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output></div>' +
+    button('close', 'Done', 'primary wide'));
   dialog.classList.add('spml-sheet');
   renderSpecialMeals();
 }
 
 function renderSpecialMeals() {
   const cart = cartAt(specialCartId);
-  dialog.querySelector('#spml-progress').textContent = specifiedMeals(cart) + '/' + cart.special + ' specified';
+  const specified = specifiedMeals(cart);
+  dialog.querySelector('#spml-progress').textContent = specified + '/' + cart.special + ' specified';
   dialog.querySelector('#spml-total').textContent = cart.special;
+  dialog.querySelector('#spml-unassigned').textContent = cart.special - specified;
   const search = dialog.querySelector('[data-field=spml-search]').value.trim().toUpperCase();
   const selected = dialog.querySelector('[data-field=spml-filter]').checked;
   const codes = new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})]);

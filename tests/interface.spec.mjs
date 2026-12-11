@@ -177,7 +177,10 @@ test('a missing offline resource is repaired when the connection returns', async
 });
 
 test('shared row ranges and optional SPML details survive offline edits', async ({ page, context }, info) => {
+  if (info.project.name.startsWith('iPhone')) test.setTimeout(240_000);
   await page.goto('./');
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    { timeout: 75_000 }).toBe(true);
   await page.getByRole('textbox', { name: 'Number of carts' }).fill('3');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('textbox', { name: 'Rows from L1 and R1' }).fill('25');
@@ -194,7 +197,7 @@ test('shared row ranges and optional SPML details survive offline edits', async 
     return Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2);
   }).toBeLessThan(6);
   await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(17);
-  const search = sheet.getByRole('searchbox', { name: 'Search SPML codes' });
+  const search = sheet.getByRole('searchbox', { name: 'Search meal code' });
   await search.fill('vgml');
   await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(1);
   await sheet.getByRole('button', { name: 'More VGML' }).click();
@@ -205,9 +208,11 @@ test('shared row ranges and optional SPML details survive offline edits', async 
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
   await sheet.getByRole('textbox', { name: 'Additional notes' }).fill('Serve first');
   await expect(sheet.getByText('4/7 specified')).toBeVisible();
+  await expect(sheet.getByLabel('Unspecified SPML')).toHaveText('3');
   await search.clear();
-  await sheet.getByRole('checkbox', { name: 'Selected only' }).check();
+  await sheet.getByRole('checkbox', { name: 'Show selected only' }).check();
   await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(3);
+  await expect(sheet.getByLabel('Unspecified SPML')).toHaveText('3');
   await screenshot(page, info.project.name, '07-spml');
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('button', { name: 'Specify SPML for L1' })).toContainText('4/7');
@@ -222,8 +227,6 @@ test('shared row ranges and optional SPML details survive offline edits', async 
   await expect(left.getByText('Serve first')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Special Meals Summary' })).toBeVisible();
   await expect(page.getByText('Special meals (SPML)', { exact: true }).locator('..')).toContainText('7');
-  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
-    { timeout: 75_000 }).toBe(true);
   await context.setOffline(true);
   await page.reload();
   await expect(left.getByText('Serve first')).toBeVisible({ timeout: 15000 });
@@ -239,6 +242,7 @@ test('shared row ranges and optional SPML details survive offline edits', async 
   await expect(sheet.getByRole('alert')).toContainText('Increase total SPML to 5');
   await sheet.getByRole('button', { name: 'Increase total', exact: true }).click();
   await expect(sheet.getByText('5/5 specified')).toBeVisible();
+  await expect(sheet.getByLabel('Unspecified SPML')).toHaveText('0');
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(left.getByText('3 × VGML')).toBeVisible();
   await expect(left.getByRole('button', { name: 'Edit SPML for L1' })).toHaveText('5 SPML');

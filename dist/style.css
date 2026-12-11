@@ -203,6 +203,8 @@ dialog::backdrop { background: #21121870; }
 #spml-add button { min-height: 42px; }
 .spml-notes { display: grid; gap: 4px; font-size: .85rem; }
 .spml-notes textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fffa; resize: vertical; }
+.spml-unassigned { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 1px; color: #ffe0e9; font-size: .85rem; }
+.spml-unassigned output { font-weight: 750; font-variant-numeric: tabular-nums; }
 .spml-sheet.sheet {
   width: min(calc(100% - 36px), 310px);
   max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 20px);
