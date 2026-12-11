@@ -25,9 +25,8 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
   min-height: 100svh;
   margin: auto;
   background:
-    linear-gradient(32deg, transparent 54%, #fec3a055 55%, #ff987c 56%, transparent 57%) left top / 50% 190px no-repeat,
-    linear-gradient(-32deg, transparent 54%, #fec3a055 55%, #ff987c 56%, transparent 57%) right top / 50% 190px no-repeat,
-    radial-gradient(ellipse at 52% 7%, #a32150 0%, transparent 48%) center top / 100% 300px no-repeat,
+    linear-gradient(#3709174d, transparent 42%, #a14866 100%) center top / 100% 280px no-repeat,
+    url("./cabin.webp") center top / 100% 280px no-repeat,
     linear-gradient(#2d0715, #721535 125px, #b26d83 320px, #f0dce1 570px, #f7edef 780px);
   box-shadow: 0 0 55px #44092023;
   padding-bottom: max(22px, env(safe-area-inset-bottom));

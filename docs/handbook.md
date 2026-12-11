@@ -31,4 +31,4 @@ npx playwright test
 
 The browser suite starts a local Python HTTP server. Set `GALLEY_BASE_URL` to test an existing deployment. Set `GALLEY_SCREENSHOTS` to a directory to save iPhone-emulated screenshots and a decodable QR crop.
 
-The aviation trolley is original generated artwork based on the supplied visual brief. The application vendors the browser build of qrcode-generator 2.0.4, with its license header retained in `dist/qr.js`.
+The aviation trolley and cabin header are original generated artwork based on the supplied visual brief. The application vendors the browser build of qrcode-generator 2.0.4, with its license header retained in `dist/qr.js`.

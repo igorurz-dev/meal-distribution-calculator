@@ -19,6 +19,11 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   const project = info.project.name;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true, value: async payload => { window.sharedUrl = payload.url; },
+    });
+  });
   await page.goto('./');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
@@ -33,11 +38,11 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await page.getByRole('button', { name: 'Carts: 4' }).click();
   await page.getByRole('textbox', { name: 'Number of carts' }).fill('5');
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('button', { name: 'By Hand' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'By Hand', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Carts: 5' }).click();
   await page.getByRole('dialog').getByRole('button', { name: '4', exact: true }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('button', { name: 'By Hand' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'By Hand', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Next option for Beef' }).click();
   await expect(page.getByRole('textbox', { name: 'Fish meals' })).toBeVisible();
   await page.getByRole('button', { name: 'Previous option for Fish' }).click();
@@ -59,8 +64,8 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await screenshot(page, project, '04-rename');
   await page.getByRole('textbox', { name: 'Other name' }).fill('Forward Left');
   await page.getByRole('button', { name: 'SET' }).click();
-  await expect(page.getByRole('button', { name: 'Forward Left' })).toBeVisible();
-  await page.getByRole('button', { name: 'Forward Left' }).click();
+  await expect(page.getByRole('button', { name: 'Forward Left', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Forward Left', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'L1', exact: true }).click();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await screenshot(page, project, '05-reset');
@@ -84,7 +89,9 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   if (project === 'iPhone' && screenshots) await writeFile(screenshots + '/qr.png', qrImage);
   await screenshot(page, project, '06-share');
   await page.getByRole('button', { name: 'Copy Link' }).click();
-  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('status')).toBeVisible();
+  await page.getByRole('button', { name: 'Share Link' }).click();
+  expect(await page.evaluate(() => window.sharedUrl)).toBe(decoded.data);
   await page.getByRole('button', { name: 'Close' }).click();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -100,6 +107,10 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await expect(page.getByRole('textbox', { name: 'Chicken meals' })).toHaveValue('25');
   await page.getByRole('button', { name: 'Calculate Distribution' }).click();
   await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('textbox', { name: 'Tray capacity for L1' }).fill('1');
+  await page.getByRole('button', { name: 'Calculate Distribution' }).click();
+  await expect(page.getByRole('alert')).toContainText('special meals exceed tray capacity');
+  await page.getByRole('textbox', { name: 'Tray capacity for L1' }).fill('40');
   await page.getByRole('textbox', { name: 'Chicken meals' }).fill('200');
   await page.getByRole('button', { name: 'Calculate Distribution' }).click();
   await expect(page.getByText('Unallocated Chicken')).toBeVisible();
