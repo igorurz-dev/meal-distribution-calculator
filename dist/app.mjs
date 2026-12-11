@@ -182,8 +182,8 @@ function setup() {
   const firstRange = second ? rowRange(0, first.name + ' and ' + second.name) : rowRange('hand', first.name);
   return mealForm() + '<section class="panel cart-panel">' +
     button('change-count', icon('🛒') + 'Carts: ' + state.count + chevron, 'count-badge') +
-    firstRange +
     '<div class="side-labels"><span>Left Side (L)</span><b class="cabin-plane" aria-hidden="true"></b><span>Right Side (R)</span></div>' +
+    firstRange +
     cartGrid() + '</section>' +
     '<p id="validation" class="validation" role="alert" hidden></p>' +
     button('calculate', '<span class="calculator-icon" aria-hidden="true"></span>Calculate Distribution' + icon('→'), 'wide primary') + resetButton();
