@@ -15,6 +15,7 @@ The [public site](https://igorurz-dev.github.io/meal-distribution-calculator/) s
 - [Cart naming](screenshots/04-rename.png)
 - [Reset confirmation](screenshots/05-reset.png)
 - [Share sheet](screenshots/06-share.png) and [QR image](screenshots/qr.png)
+- [Dark Special Meals editor](screenshots/07-spml.png)
 
 ## iPhone PWA update — 11 December 2026
 
@@ -29,3 +30,5 @@ The [permanent Cloudflare Pages site](https://meal-distribution-calculator.pages
 The allocation regression suite passed all 25,000 randomized cases. In a persistent iPhone 14 WebKit profile, the previous release reopened offline with the saved plan, stayed available after a required update resource returned an error, and then upgraded automatically when every resource was available. The original rows, meals, and SPML totals survived the upgrade.
 
 The [rollback tag](https://github.com/igorurz-dev/meal-distribution-calculator/tree/galley-before-spml-20261211) points to the previous release. The original [crew QR](screenshots/qr.png) decodes to the existing Cloudflare production start screen.
+
+The production browser checks covered two-part Rows, editing a saved plan offline, SPML counts and notes, and the optional totals summary. The last UI update retained the dark editor and added the live **Unspecified SPML** count. The count is independent of the search and selected-only filter.
