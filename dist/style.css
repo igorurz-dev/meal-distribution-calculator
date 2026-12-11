@@ -80,7 +80,7 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .beverage-row strong { min-width: 0; font-size: clamp(.77rem, 3.5vw, 1rem); line-height: 1.12; }
 .beverage-steps { display: grid; grid-template-columns: var(--beverage-button) 38px var(--beverage-button); align-items: center; gap: 7px; }
 .beverage-steps button { width: 100%; min-height: 36px; border: 1px solid #f4d6e1; border-radius: 10px; background: linear-gradient(#fff3f7, #f2d0db); box-shadow: inset 0 1px #fff9; color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
-.beverage-row input { height: 38px; padding: 2px; border: 1px solid #cfa2b2; border-radius: 8px; background: linear-gradient(#fffdfd, #faeef2); box-shadow: inset 0 1px 3px #72253c16; color: var(--deep); font-size: 1.18rem; }
+.beverage-row input { height: 38px; padding: 2px; border: 1px solid #aeb7c2; border-radius: 8px; background: linear-gradient(#f0f2f5, #dce1e8); box-shadow: inset 0 1px 3px #24334b20; color: var(--deep); font-size: 1.18rem; }
 #handover-message { margin-top: 6px; color: var(--deep); text-align: center; font-size: .83rem; }
 .handover-dialog-actions { display: grid; gap: 7px; margin-top: 10px; }
 .handover-leave .dialog-heading::before { display: none; }
