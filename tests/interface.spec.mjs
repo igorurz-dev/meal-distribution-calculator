@@ -1,0 +1,110 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { test, expect } from '@playwright/test';
+import jsQR from 'jsqr';
+import { PNG } from 'pngjs';
+
+const screenshots = process.env.GALLEY_SCREENSHOTS;
+
+async function screenshot(page, project, file) {
+  if (project !== 'iPhone' || !screenshots) return;
+  await mkdir(screenshots, { recursive: true });
+  await page.screenshot({ path: screenshots + '/' + file + '.png', fullPage: true });
+}
+
+async function noHorizontalOverflow(page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
+test('full service plan, share, persistence and offline use', async ({ page, context, baseURL }, info) => {
+  const project = info.project.name;
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
+  await page.getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('button', { name: 'More carts' }).click();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('5');
+  await page.getByRole('button', { name: 'Fewer carts' }).click();
+  await noHorizontalOverflow(page);
+  await screenshot(page, project, '01-start');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Total Regular Meals' })).toBeVisible();
+  await page.getByRole('button', { name: 'Carts: 4' }).click();
+  await page.getByRole('textbox', { name: 'Number of carts' }).fill('5');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'By Hand' })).toBeVisible();
+  await page.getByRole('button', { name: 'Carts: 5' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'By Hand' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next option for Beef' }).click();
+  await expect(page.getByRole('textbox', { name: 'Fish meals' })).toBeVisible();
+  await page.getByRole('button', { name: 'Previous option for Fish' }).click();
+  await page.getByRole('button', { name: 'Next option for Vegetarian' }).click();
+  await expect(page.getByRole('textbox', { name: 'Sweet Option meals' })).toBeVisible();
+  await page.getByRole('button', { name: 'Previous option for Sweet Option' }).click();
+  await page.getByRole('textbox', { name: 'Chicken meals' }).fill('25');
+  await page.getByRole('textbox', { name: 'Beef meals' }).fill('50');
+  await page.getByRole('textbox', { name: 'Vegetarian meals' }).fill('50');
+  for (const name of ['L2', 'R2']) {
+    await page.getByRole('textbox', { name: 'Tray capacity for ' + name }).fill('25');
+    await page.getByRole('button', { name: 'More special meals for ' + name }).click();
+  }
+  await page.getByRole('button', { name: 'More special meals for L1' }).click();
+  await page.getByRole('button', { name: 'More special meals for L1' }).click();
+  await page.getByRole('button', { name: 'More special meals for L1' }).click();
+  await page.getByRole('button', { name: 'Fewer special meals for L1' }).click();
+  await page.getByRole('button', { name: 'L1', exact: true }).click();
+  await screenshot(page, project, '04-rename');
+  await page.getByRole('textbox', { name: 'Other name' }).fill('Forward Left');
+  await page.getByRole('button', { name: 'SET' }).click();
+  await expect(page.getByRole('button', { name: 'Forward Left' })).toBeVisible();
+  await page.getByRole('button', { name: 'Forward Left' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'L1', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await screenshot(page, project, '05-reset');
+  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Beef meals' })).toHaveValue('50');
+  await noHorizontalOverflow(page);
+  await screenshot(page, project, '02-distribution');
+  await page.getByRole('button', { name: 'Calculate Distribution' }).click();
+  await expect(page.getByRole('heading', { name: 'Service Plan' })).toBeVisible();
+  await expect(page.locator('.plan-card').first().locator('.cart-meals strong')).toHaveText(['8', '15', '15']);
+  await expect(page.getByText('Free tray spaces')).toBeVisible();
+  await expect(page.getByText('All meals').locator('..')).toContainText('129');
+  await page.getByRole('textbox', { name: 'Rows for L1' }).fill('1–12');
+  await noHorizontalOverflow(page);
+  await screenshot(page, project, '03-service-plan');
+  await page.getByRole('button', { name: 'Share to others' }).click();
+  const qrImage = await page.locator('.qr-image').screenshot();
+  const pixels = PNG.sync.read(qrImage);
+  const decoded = jsQR(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
+  expect(decoded?.data).toBe(new URL('?open=start', baseURL).href);
+  if (project === 'iPhone' && screenshots) await writeFile(screenshots + '/qr.png', qrImage);
+  await screenshot(page, project, '06-share');
+  await page.getByRole('button', { name: 'Copy Link' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (navigator.serviceWorker.controller) return;
+    await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Rows for L1' })).toHaveValue('1–12');
+  await page.goto(decoded.data);
+  await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('textbox', { name: 'Chicken meals' })).toHaveValue('25');
+  await page.getByRole('button', { name: 'Calculate Distribution' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('textbox', { name: 'Chicken meals' }).fill('200');
+  await page.getByRole('button', { name: 'Calculate Distribution' }).click();
+  await expect(page.getByText('Unallocated Chicken')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset and Start Again' }).click();
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('');
+  expect(errors).toEqual([]);
+});
