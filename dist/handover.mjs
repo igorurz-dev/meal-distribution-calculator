@@ -13,13 +13,13 @@ export function renderHandover(counts, button, number) {
       'data-id="' + index + '" aria-label="' + label + ' ' + name + '"');
     return '<li class="beverage-row">' + beverageIcon(index + 1) + '<strong>' + name + '</strong>' +
       '<div class="beverage-steps">' + step('beverage-minus', '−', 'Fewer') +
-      step('beverage-plus', '+', 'More') + '</div>' +
-      number(name + ' total', 'beverage', counts[index], beverageLimit, 'data-id="' + index + '"') + '</li>';
+      number(name + ' total', 'beverage', counts[index], beverageLimit, 'data-id="' + index + '"') +
+      step('beverage-plus', '+', 'More') + '</div></li>';
   }).join('');
   return '<section class="panel handover-panel" aria-labelledby="handover-title">' +
     '<header class="handover-intro">' + beverageIcon(0) +
     '<div><h2 id="handover-title">Handover Form</h2><p>Easily count remaining beverages for your handover.</p></div></header>' +
-    '<div class="beverage-column-title" aria-hidden="true">Total</div><ul class="beverage-list">' + rows + '</ul>' +
+    '<ul class="beverage-list">' + rows + '</ul>' +
     button('save-handover', 'Save Handover <span aria-hidden="true">✓</span>', 'primary wide') +
     '<p id="handover-message" role="status" hidden></p>' +
     button('reset-handover', '<span class="symbol" aria-hidden="true">⟳</span>Reset', 'outline wide') +

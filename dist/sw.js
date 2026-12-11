@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'galley-meals:' + scope + ':';
-const cacheName = prefix + '17';
+const cacheName = prefix + '18';
 const files = ['./', 'style.css', 'app.mjs', 'allocation.mjs', 'special-meals.mjs', 'handover.mjs', 'beverages.webp', 'qr.js',
   'cabin.webp', 'cart.webp', 'meals.png', 'plane.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, scope).href);
