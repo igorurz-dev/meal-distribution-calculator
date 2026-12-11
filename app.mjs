@@ -360,4 +360,22 @@ if (new URLSearchParams(location.search).has('open')) {
   history.replaceState(null, '', shareUrl.pathname);
 }
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const worker = navigator.serviceWorker;
+  const status = document.querySelector('.offline-status span');
+  function checkOffline() {
+    worker.controller?.postMessage({ type: 'check-offline' });
+  }
+  worker.addEventListener('message', event => {
+    if (event.source === worker.controller && event.data?.type === 'offline-status') {
+      status.hidden = !event.data.ready;
+    }
+  });
+  worker.addEventListener('controllerchange', () => {
+    status.hidden = true;
+    checkOffline();
+  });
+  window.addEventListener('online', checkOffline);
+  window.addEventListener('pageshow', checkOffline);
+  worker.register('./sw.js').then(checkOffline).catch(() => {});
+}

@@ -20,7 +20,7 @@ button, input { -webkit-tap-highlight-color: transparent; }
 p, h1, h2 { margin: 0; }
 h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 
-#app {
+.app-shell {
   max-width: 600px;
   min-height: 100svh;
   margin: auto;
@@ -31,6 +31,9 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
   box-shadow: 0 0 55px #44092023;
   padding-bottom: max(22px, env(safe-area-inset-bottom));
 }
+.offline-status { text-align: center; color: var(--deep); font-size: .82rem; }
+.offline-status span { display: inline-block; margin-top: 9px; }
+.offline-status span::before { content: "✓ "; }
 .masthead { color: white; padding: max(19px, env(safe-area-inset-top)) 22px 13px; }
 .topline { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .greeting { font-size: clamp(17px, 4.5vw, 24px); font-weight: 750; line-height: 1.15; }
