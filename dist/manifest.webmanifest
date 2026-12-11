@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Meal Distribution Calculator",
+  "name": "Galley Meals",
   "short_name": "Galley Meals",
   "description": "Plan meal distribution across aircraft galley carts.",
   "start_url": "./",

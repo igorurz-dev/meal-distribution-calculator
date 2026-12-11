@@ -1,4 +1,4 @@
-# Meal Distribution Calculator
+# Galley Meals
 
 Open [the public calculator](https://meal-distribution-calculator.pages.dev/) in a browser and select the number of carts. Enter regular-meal counts, cart capacities, and special meals, then choose **Calculate Distribution**. Use **Rows** on the Service Plan to record seat rows.
 
@@ -18,7 +18,7 @@ Meal Totals reports entered counts and shows unallocated counts explicitly when 
 
 Visit the HTTPS site once online and allow it to finish loading. The service worker caches the application, including QR generation, cart art, and icons. Text uses the device's system fonts. Browser policies that disable service workers or clear site storage can prevent offline use or local retention. Installation is optional. Physical managed devices should be checked against their organization's browser policies.
 
-On an iPhone, open the site in Safari and choose **Share → Add to Home Screen**, with **Open as Web App** enabled if Safari shows that option. Launch the **Galley Meals** icon while connected and wait for **Ready for offline use** near the bottom of the page. Then enable Airplane Mode, reopen the app from its icon and check that a plan can be entered, calculated and reopened. Repeat the online launch on each device. The installed app opens in standalone mode without Safari's address bar.
+On an iPhone, open the site in Safari and choose **Share → Add to Home Screen**, with **Open as Web App** enabled if Safari shows that option. Launch the **Galley Meals** icon while connected and let the first screen finish loading. Then enable Airplane Mode, reopen the app from its icon and check that a plan can be entered, calculated and reopened. Repeat the online launch on each device. The installed app opens in standalone mode without Safari's address bar.
 
 The primary site is a Cloudflare Pages Direct Upload project. Run `npx wrangler pages deploy dist --project-name meal-distribution-calculator --branch main` from an authorized Cloudflare session. No build is required. The [crew QR](screenshots/qr.png) opens the permanent production address. The in-app share sheet generates its QR from the current site's address.
 
@@ -35,4 +35,4 @@ npx playwright test
 
 The browser suite starts a local Python HTTP server. Set `GALLEY_BASE_URL` to test an existing deployment. Set `GALLEY_SCREENSHOTS` to a directory to save iPhone-emulated screenshots and a decodable QR crop.
 
-The trolley artwork is extracted from the supplied second mockup. The cabin header is generated artwork based on the supplied visual brief. The application vendors the browser build of qrcode-generator 2.0.4, with its license header retained in `dist/qr.js`.
+The trolley, three meal icons and Service Plan aircraft are extracted from the supplied mockups. The cabin header is generated artwork based on the supplied visual brief. The application vendors the browser build of qrcode-generator 2.0.4, with its license header retained in `dist/qr.js`.

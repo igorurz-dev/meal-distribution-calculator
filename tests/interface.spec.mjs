@@ -25,7 +25,14 @@ test('full service plan, share, persistence and offline use', async ({ page, con
     });
   });
   await page.goto('./');
-  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 75_000 });
+  if (project === 'iPhone') {
+    await page.addStyleTag({ content: ':root { --safe-top: 47px; --safe-bottom: 34px; }' });
+  }
+  await expect(page).toHaveTitle('Galley Meals');
+  await expect(page.getByText('From Russia with love', { exact: false })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText('Ready for offline use', { exact: true })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    { timeout: 75_000 }).toBe(true);
   const install = await page.evaluate(async () => {
     const manifest = document.querySelector('link[rel="manifest"]');
     const response = await fetch(manifest.href);
@@ -43,6 +50,10 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('5');
   await page.getByRole('button', { name: 'Fewer carts' }).click();
   await noHorizontalOverflow(page);
+  if (project === 'iPhone') {
+    const reset = await page.getByRole('button', { name: 'Reset', exact: true }).boundingBox();
+    expect(reset.y + reset.height).toBeLessThanOrEqual(page.viewportSize().height - 34);
+  }
   await screenshot(page, project, '01-start');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Total Regular Meals' })).toBeVisible();
@@ -111,7 +122,6 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('textbox', { name: 'Rows for L1' })).toHaveValue('1–12');
   await page.goto(decoded.data);
   await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
@@ -132,10 +142,10 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   expect(errors).toEqual([]);
 });
 
-test('offline status is hidden when a required cached asset is unavailable', async ({ page, context }) => {
+test('a missing offline resource is repaired when the connection returns', async ({ page, context }) => {
   await page.goto('./');
-  const ready = page.getByText('Ready for offline use', { exact: true });
-  await expect(ready).toBeVisible({ timeout: 75_000 });
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    { timeout: 75_000 }).toBe(true);
   await context.setOffline(true);
   await page.evaluate(async () => {
     const asset = new URL('./icon-512.png', location.href);
@@ -143,8 +153,10 @@ test('offline status is hidden when a required cached asset is unavailable', asy
     await (await caches.open(cacheName)).delete(asset.href);
     navigator.serviceWorker.controller.postMessage({ type: 'check-offline' });
   });
-  await expect(ready).toBeHidden();
+  await expect(page.getByText('Ready for offline use', { exact: true })).toHaveCount(0);
   await context.setOffline(false);
   await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'check-offline' }));
-  await expect(ready).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => page.evaluate(async () =>
+    Boolean(await caches.match(new URL('./icon-512.png', location.href).href))),
+  { timeout: 15_000 }).toBe(true);
 });

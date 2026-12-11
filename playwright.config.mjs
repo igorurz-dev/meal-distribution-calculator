@@ -13,7 +13,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'Android', use: { ...devices['Pixel 7'] } },
-    { name: 'iPhone', use: { ...devices['iPhone 13'] } },
+    { name: 'iPhone', use: { ...devices['iPhone 14'], viewport: devices['iPhone 14'].screen } },
+    { name: 'iPhone Safari', use: { ...devices['iPhone 14'] } },
     { name: 'iPad', use: { ...devices['iPad Mini'] } },
     { name: 'Desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'Compact', use: { ...devices['Pixel 7'], viewport: { width: 320, height: 680 }, deviceScaleFactor: 1 } },

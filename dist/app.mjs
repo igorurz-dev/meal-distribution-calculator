@@ -33,6 +33,10 @@ const number = (name, field, value, maximum = maxNumber, extra = '') =>
   '" maxlength="' + String(maximum).length + '" data-max="' + maximum + '" data-field="' + field +
   '" value="' + (value ?? '') + '" ' + extra + '>';
 const icon = name => '<span class="symbol" aria-hidden="true">' + name + '</span>';
+const mealArtwork = { Chicken: 'chicken', Beef: 'beef', Vegetarian: 'leaf' };
+const mealIcon = (name, fallback, accessible = false) => '<span class="meal-icon ' +
+  (mealArtwork[name] || '') + '"' + (accessible ? ' role="img" aria-label="' + name + '"' : ' aria-hidden="true"') +
+  '>' + (mealArtwork[name] ? '' : fallback) + '</span>';
 const chevron = '<span class="chevron" aria-hidden="true"></span>';
 const newCart = name => ({ name, capacity: 40, special: 0, rows: '' });
 const cartAt = id => id === 'hand' ? state.hand : state.carts[Number(id)];
@@ -65,12 +69,12 @@ function header() {
     .format(new Date()).toUpperCase();
   return '<header class="masthead"><div class="topline">' +
     (state.page === 1
-      ? '<p class="greeting">Hello, Galley Operator,<br>from Russia ❤️</p>'
+      ? '<p class="greeting">Hello, Galley Operator,<br>From Russia with love ❤️</p>'
       : button('back', icon('‹') + ' Back', 'back')) +
     '<button class="share" type="button" data-action="share"><span class="qr-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-    '<span><b aria-hidden="true">⤴</b> Share to others</span></button></div>' +
-    (state.page === 1 ? '<div class="brand"><h1>Meal Distribution Calculator</h1><p>The app made from crew to crew</p></div>' : '') +
-    (state.page === 3 ? '<div class="plan-title"><h1>Service Plan</h1><span class="plane" aria-hidden="true">✈︎</span><time>' + date + '</time></div>' : '') +
+    '<span class="share-label"><i class="share-arrow" aria-hidden="true"></i>Share to others</span></button></div>' +
+    (state.page === 1 ? '<div class="brand"><h1>Galley Meals</h1><p>The app made from crew to crew</p></div>' : '') +
+    (state.page === 3 ? '<div class="plan-title"><h1>Service Plan</h1><span class="plane" aria-hidden="true"></span><time>' + date + '</time></div>' : '') +
     '</header>';
 }
 
@@ -101,7 +105,7 @@ function mealForm() {
       const flip = (arrow, direction) => index ? button('flip', arrow, 'flip',
         'data-id="' + index + '" aria-label="' + direction + ' option for ' + name + '"') : '';
       return '<div class="meal-field"><div class="meal-label">' + flip('‹', 'Previous') +
-        '<span style="--meal:' + color + '">' + icon(emoji) + escape(name) + '</span>' + flip('›', 'Next') +
+        '<span style="--meal:' + color + '">' + mealIcon(name, emoji) + escape(name) + '</span>' + flip('›', 'Next') +
         '</div>' + number(name + ' meals', 'meal', state.meals[index], maxNumber, 'data-id="' + index + '"') + '</div>';
     }).join('') + '</div></section>';
 }
@@ -115,7 +119,7 @@ function card(cart, id, plan) {
       '<label class="rows">Rows <input aria-label="Rows for ' + escape(cart.name) +
       '" type="text" maxlength="100" data-field="rows" data-id="' + id + '" value="' + escape(cart.rows) + '"></label>' +
       '<div class="cart-meals">' + categories().map(([meal, emoji], j) =>
-        '<div><span role="img" aria-label="' + meal + '">' + emoji + '</span><strong>' + plan[j] + '</strong></div>').join('') +
+        '<div>' + mealIcon(meal, emoji, true) + '<strong>' + plan[j] + '</strong></div>').join('') +
       '</div></article>';
   }
   const extra = 'data-id="' + id + '"';
@@ -137,7 +141,7 @@ function cartGrid(result) {
 function setup() {
   return mealForm() + '<section class="panel cart-panel">' +
     button('change-count', icon('🛒') + 'Carts: ' + state.count + chevron, 'count-badge') +
-    '<div class="side-labels"><span>Left Side (L)</span><b aria-hidden="true">✈︎</b><span>Right Side (R)</span></div>' +
+    '<div class="side-labels"><span>Left Side (L)</span><b class="cabin-plane" aria-hidden="true"></b><span>Right Side (R)</span></div>' +
     cartGrid() + '</section>' +
     '<p id="validation" class="validation" role="alert" hidden></p>' +
     button('calculate', icon('▤') + 'Calculate Distribution' + icon('→'), 'wide primary') + resetButton();
@@ -164,7 +168,7 @@ function totals(allocation) {
       (50 - 29 * Math.cos(angle)) + '%">' + percent + '%</span>';
   }).join('');
   const legend = categories().map(([name, emoji, color], i) =>
-    '<li style="--meal:' + color + '">' + icon(emoji) + '<b>' + name + '</b><strong>' +
+    '<li style="--meal:' + color + '">' + mealIcon(name, emoji) + '<b>' + name + '</b><strong>' +
     state.meals[i] + '</strong><span>' + percentages[i] + '%</span></li>').join('');
   const summary = (symbol, label, value, classes = '') =>
     '<li class="' + classes + '">' + icon(symbol) + '<span>' + label + '</span><strong>' + value + '</strong></li>';
@@ -201,10 +205,12 @@ function share() {
   const qr = window.qrcode(0, 'M');
   qr.addData(shareUrl.href);
   qr.make();
-  showDialog('Share the Calculator', '<p>Let others quickly open this tool by scanning the QR code.</p>' +
+  showDialog('Share the Calculator', '<div class="share-intro">' + cartImage +
+    '<p>Let others quickly open this tool by scanning the QR code.</p></div>' +
     '<div class="qr-image">' + qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, alt: 'QR code for the calculator' }) + '</div>' +
     '<div class="dialog-actions">' + button('copy', icon('↗') + 'Copy Link', 'outline') +
     button('native-share', icon('↑') + 'Share Link', 'outline') + '</div><p id="share-status" role="status" hidden></p>');
+  dialog.classList.add('share-sheet');
 }
 
 let renameId;
@@ -362,19 +368,10 @@ if (new URLSearchParams(location.search).has('open')) {
 render();
 if ('serviceWorker' in navigator) {
   const worker = navigator.serviceWorker;
-  const status = document.querySelector('.offline-status span');
   function checkOffline() {
     worker.controller?.postMessage({ type: 'check-offline' });
   }
-  worker.addEventListener('message', event => {
-    if (event.source === worker.controller && event.data?.type === 'offline-status') {
-      status.hidden = !event.data.ready;
-    }
-  });
-  worker.addEventListener('controllerchange', () => {
-    status.hidden = true;
-    checkOffline();
-  });
+  worker.addEventListener('controllerchange', checkOffline);
   window.addEventListener('online', checkOffline);
   window.addEventListener('pageshow', checkOffline);
   worker.register('./sw.js').then(checkOffline).catch(() => {});

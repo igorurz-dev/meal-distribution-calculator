@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const prefix = 'galley-meals:' + scope + ':';
-const cacheName = prefix + '5';
+const cacheName = prefix + '6';
 const files = ['./', 'style.css', 'app.mjs', 'allocation.mjs', 'qr.js',
-  'cabin.webp', 'cart.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  'cabin.webp', 'cart.webp', 'meals.png', 'plane.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, scope).href);
 
 self.addEventListener('install', event => {
@@ -17,22 +17,16 @@ self.addEventListener('activate', event => {
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
-async function offlineReady() {
-  try {
-    const cache = await caches.open(cacheName);
-    const missing = (await Promise.all(urls.map(async url =>
-      await cache.match(url) ? null : new Request(url, { cache: 'reload' })))).filter(Boolean);
-    if (missing.length) await cache.addAll(missing);
-    return true;
-  } catch {
-    return false;
-  }
+async function repairOfflineCache() {
+  const cache = await caches.open(cacheName);
+  const missing = (await Promise.all(urls.map(async url =>
+    await cache.match(url) ? null : new Request(url, { cache: 'reload' })))).filter(Boolean);
+  if (missing.length) await cache.addAll(missing);
 }
 
 self.addEventListener('message', event => {
   if (event.data?.type !== 'check-offline' || !event.source) return;
-  event.waitUntil(offlineReady().then(ready =>
-    event.source.postMessage({ type: 'offline-status', ready })));
+  event.waitUntil(repairOfflineCache().catch(() => {}));
 });
 
 self.addEventListener('fetch', event => {
