@@ -307,11 +307,13 @@ dialog::backdrop { background: #21121870; }
   .name-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 459px) {
-  :root:has(#app[data-page="1"]) { background-color: #f8edef; }
-  .app-shell:has(#app[data-page="1"]) { padding-bottom: 0; }
-  #app[data-page="1"] { display: flex; flex-direction: column; min-height: 100dvh; min-height: max(100dvh, var(--visible-height, 0px)); }
-  #app[data-page="1"] .content { display: flex; flex: 1; }
+  :root:has(#app:is([data-page="1"], [data-page="handover"])) { background-color: #f8edef; }
+  .app-shell:has(#app:is([data-page="1"], [data-page="handover"])) { padding-bottom: 0; }
+  #app:is([data-page="1"], [data-page="handover"]) { display: flex; flex-direction: column; min-height: 100dvh; min-height: max(100dvh, var(--visible-height, 0px)); }
+  #app:is([data-page="1"], [data-page="handover"]) .content { display: flex; flex: 1; }
   .start-panel { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 4px; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .handover-panel { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-bottom: max(8px, var(--safe-bottom)); border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .handover-panel .beverage-list { display: grid; flex: 1; grid-auto-rows: 1fr; }
   .start-panel .count-stepper { margin: 0 auto; width: min(100%, 270px); }
 }
 @media (max-width: 459px) and (min-height: 730px) {

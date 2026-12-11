@@ -21,7 +21,7 @@ async function noHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
-test('the first mobile opening fills the visible viewport', async ({ page }, info) => {
+test('the first mobile opening and Handover fill the visible viewport', async ({ page }, info) => {
   test.skip(!info.project.name.startsWith('iPhone'), 'iPhone viewport regression');
   const standalone = info.project.name === 'iPhone';
   await page.goto(standalone ? './' : './?open=start');
@@ -30,12 +30,12 @@ test('the first mobile opening fills the visible viewport', async ({ page }, inf
   if (standalone) {
     await page.addStyleTag({ content: ':root { --safe-top: 47px; --safe-bottom: 34px; }' });
   }
-  const geometry = () => page.evaluate(() => {
+  const geometry = (selector = '.start-panel') => page.evaluate(selector => {
     const height = window.visualViewport?.height ?? innerHeight;
-    const panel = document.querySelector('.start-panel').getBoundingClientRect();
-    const reset = document.querySelector('.start-panel .outline').getBoundingClientRect();
-    return { panelOffset: Math.abs(panel.bottom - height), reset: reset.bottom, height };
-  });
+    const panel = document.querySelector(selector);
+    const reset = panel.querySelector('.outline').getBoundingClientRect();
+    return { panelOffset: Math.abs(panel.getBoundingClientRect().bottom - height), reset: reset.bottom, height };
+  }, selector);
   await expect.poll(async () => (await geometry()).panelOffset).toBeLessThan(2);
   const start = await geometry();
   expect(start.reset).toBeLessThanOrEqual(start.height - (standalone ? 34 : 0));
@@ -43,6 +43,10 @@ test('the first mobile opening fills the visible viewport', async ({ page }, inf
     await page.setViewportSize({ width: 390, height: 710 });
     await expect.poll(async () => (await geometry()).panelOffset).toBeLessThan(2);
   }
+  await page.getByRole('button', { name: 'Handover Form', exact: true }).click();
+  await expect.poll(async () => (await geometry('.handover-panel')).panelOffset).toBeLessThan(2);
+  const handover = await geometry('.handover-panel');
+  expect(handover.reset).toBeLessThanOrEqual(handover.height - (standalone ? 34 : 0));
 });
 
 test('Handover counts, leave choices, reset and offline storage stay independent', async ({ page, context }, info) => {
