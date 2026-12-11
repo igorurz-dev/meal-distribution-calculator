@@ -174,7 +174,7 @@ function setup() {
     '<div class="side-labels"><span>Left Side (L)</span><b class="cabin-plane" aria-hidden="true"></b><span>Right Side (R)</span></div>' +
     cartGrid() + '</section>' +
     '<p id="validation" class="validation" role="alert" hidden></p>' +
-    button('calculate', icon('▤') + 'Calculate Distribution' + icon('→'), 'wide primary') + resetButton();
+    button('calculate', '<span class="calculator-icon" aria-hidden="true"></span>Calculate Distribution' + icon('→'), 'wide primary') + resetButton();
 }
 
 function totals(allocation) {
@@ -290,12 +290,10 @@ function showSpecialMeals(id) {
     '<div class="spml-filters"><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off">' +
     '<label><input type="checkbox" data-field="spml-filter"> Show selected only</label></div>' +
     '<div id="spml-codes" class="spml-codes"></div>' +
-    '<form id="spml-add"><input aria-label="Custom SPML code" placeholder="Add a code" maxlength="10" ' +
-    'autocapitalize="characters" spellcheck="false" required><button class="outline">Add</button></form>' +
     '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
     escape(cart.notes ?? '') + '</textarea></label>' +
     '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output></div>' +
-    button('close', 'Done', 'primary wide'));
+    button('close', 'Save', 'primary wide'));
   dialog.classList.add('spml-sheet');
   renderSpecialMeals();
 }
@@ -534,18 +532,6 @@ document.addEventListener('focusout', event => {
   }
 });
 document.addEventListener('submit', event => {
-  if (event.target.id === 'spml-add') {
-    event.preventDefault();
-    const input = event.target.querySelector('input');
-    const code = input.value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{2,10}$/.test(code)) {
-      specialNotice('Enter a code with 2–10 letters or numbers.');
-      return;
-    }
-    changeSpecialCode(code, 1);
-    input.value = '';
-    return;
-  }
   if (event.target.id !== 'name-form') return;
   event.preventDefault();
   applyName(event.target.querySelector('input').value);
