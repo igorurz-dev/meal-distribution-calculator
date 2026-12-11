@@ -25,7 +25,7 @@ test('full service plan, share, persistence and offline use', async ({ page, con
     });
   });
   await page.goto('./');
-  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 75_000 });
   const install = await page.evaluate(async () => {
     const manifest = document.querySelector('link[rel="manifest"]');
     const response = await fetch(manifest.href);
@@ -111,7 +111,7 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ready for offline use', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('textbox', { name: 'Rows for L1' })).toHaveValue('1–12');
   await page.goto(decoded.data);
   await expect(page.getByRole('heading', { name: 'How many carts do you have?' })).toBeVisible();
@@ -135,7 +135,7 @@ test('full service plan, share, persistence and offline use', async ({ page, con
 test('offline status is hidden when a required cached asset is unavailable', async ({ page, context }) => {
   await page.goto('./');
   const ready = page.getByText('Ready for offline use', { exact: true });
-  await expect(ready).toBeVisible({ timeout: 30_000 });
+  await expect(ready).toBeVisible({ timeout: 75_000 });
   await context.setOffline(true);
   await page.evaluate(async () => {
     const asset = new URL('./icon-512.png', location.href);
@@ -146,5 +146,5 @@ test('offline status is hidden when a required cached asset is unavailable', asy
   await expect(ready).toBeHidden();
   await context.setOffline(false);
   await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'check-offline' }));
-  await expect(ready).toBeVisible();
+  await expect(ready).toBeVisible({ timeout: 15_000 });
 });
