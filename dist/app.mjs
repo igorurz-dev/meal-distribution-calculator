@@ -1,15 +1,17 @@
 import { apportion, distribute } from './allocation.mjs';
+import { specialMealBreakdown, specialMealCodes, specifiedMeals } from './special-meals.mjs';
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const key = 'galley-meal-plan-v1';
 const maxNumber = 999999999;
 const maxCarts = 200;
-const initial = () => ({ page: 1, count: 0, carts: [], hand: null, meals: [0, 0, 0], fish: false, sweet: false });
+const initial = () => ({ page: 1, count: 0, carts: [], hand: null, meals: [0, 0, 0], fish: false, sweet: false, rowRanges: {} });
 let state = initial();
 try {
   state = JSON.parse(localStorage.getItem(key)) || state;
 } catch {}
+state.rowRanges ??= {};
 const shareUrl = new URL('./', import.meta.url);
 shareUrl.searchParams.set('open', 'start');
 if (new URLSearchParams(location.search).get('open') === 'start') state.page = 1;
@@ -41,6 +43,23 @@ const chevron = '<span class="chevron" aria-hidden="true"></span>';
 const newCart = name => ({ name, capacity: 40, special: 0, rows: '' });
 const cartAt = id => id === 'hand' ? state.hand : state.carts[Number(id)];
 const activeCarts = () => [...state.carts.slice(0, state.count - state.count % 2), ...(state.count % 2 ? [state.hand] : [])];
+const rowGroup = id => id === 'hand' ? 'hand' : 'pair-' + Math.floor(Number(id) / 2);
+
+function rowRange(id, name) {
+  const group = rowGroup(id);
+  const [from = '', to = ''] = state.rowRanges[group] ?? [];
+  const endpoint = (value, position, label) =>
+    '<input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="row-range"' +
+    ' data-id="' + group + '" data-position="' + position + '" aria-label="Rows ' + label + ' ' + escape(name) +
+    '" value="' + escape(value) + '">';
+  return '<div class="row-range"><span>Rows</span><div class="row-range-inputs">' +
+    endpoint(from, 0, 'from') + '<span aria-hidden="true">–</span>' + endpoint(to, 1, 'to') + '</div></div>';
+}
+
+function rowsFor(cart, id) {
+  if (cart.overrideRows || cart.rows) return cart.rows;
+  return (state.rowRanges[rowGroup(id)] ?? []).filter(Boolean).join('–');
+}
 
 function save() {
   try {
@@ -115,12 +134,12 @@ function card(cart, id, plan) {
   const hand = id === 'hand' ? ' hand' : '';
   if (plan) {
     return '<article class="panel plan-card' + hand + '"><div class="cart-heading">' + cartImage + name +
-      '<span class="spml">' + cart.special + ' SPML</span></div>' +
+      button('edit-spml', cart.special + ' SPML', 'spml', 'data-id="' + id + '" aria-label="Edit SPML for ' + escape(cart.name) + '"') + '</div>' +
       '<label class="rows">Rows <input aria-label="Rows for ' + escape(cart.name) +
-      '" type="text" maxlength="100" data-field="rows" data-id="' + id + '" value="' + escape(cart.rows) + '"></label>' +
+      '" type="text" maxlength="100" data-field="rows" data-id="' + id + '" value="' + escape(rowsFor(cart, id)) + '"></label>' +
       '<div class="cart-meals">' + categories().map(([meal, emoji], j) =>
         '<div>' + mealIcon(meal, emoji, true) + '<strong>' + plan[j] + '</strong></div>').join('') +
-      '</div></article>';
+      '</div>' + specialDetails(cart) + '</article>';
   }
   const extra = 'data-id="' + id + '"';
   const capacity = '<label class="capacity">Tray capacity' +
@@ -129,18 +148,29 @@ function card(cart, id, plan) {
   return '<article class="cart-edit' + hand + '">' + cartImage + '<div class="cart-config">' + name + capacity +
     '<div class="special">Special meals per cart<div class="stepper">' + step('special-minus', '−', 'Fewer special meals') +
     '<output>' + cart.special + '</output>' + step('special-plus', '+', 'More special meals') + '</div></div>' +
-    '</div></article>';
+    '</div>' + button('edit-spml', 'Specify SPML <span class="specified-count">' + spmlCount(cart) + '</span>' + chevron,
+      'specify-spml', extra + ' aria-label="Specify SPML for ' + escape(cart.name) + '"') +
+    '<p class="cart-warning" role="alert" hidden></p></article>';
 }
 
 function cartGrid(result) {
   const carts = activeCarts();
-  return '<div class="cart-grid">' + carts.map((cart, index) =>
-    card(cart, state.count % 2 && index === carts.length - 1 ? 'hand' : index, result?.[index])).join('') + '</div>';
+  const cards = carts.map((cart, index) => {
+    const hand = state.count % 2 && index === carts.length - 1;
+    const id = hand ? 'hand' : index;
+    const range = !result && index > 0 && (hand || index % 2 === 0)
+      ? rowRange(id, hand ? cart.name : cart.name + ' and ' + carts[index + 1].name) : '';
+    return range + card(cart, id, result?.[index]);
+  });
+  return '<div class="cart-grid">' + cards.join('') + '</div>';
 }
 
 function setup() {
+  const [first, second] = activeCarts();
+  const firstRange = second ? rowRange(0, first.name + ' and ' + second.name) : rowRange('hand', first.name);
   return mealForm() + '<section class="panel cart-panel">' +
     button('change-count', icon('🛒') + 'Carts: ' + state.count + chevron, 'count-badge') +
+    firstRange +
     '<div class="side-labels"><span>Left Side (L)</span><b class="cabin-plane" aria-hidden="true"></b><span>Right Side (R)</span></div>' +
     cartGrid() + '</section>' +
     '<p id="validation" class="validation" role="alert" hidden></p>' +
@@ -182,11 +212,40 @@ function totals(allocation) {
     (regular ? '<p>Percentages are rounded to whole numbers and add up to 100%.</p>' : '') + '</section>';
 }
 
+function spmlCount(cart) {
+  const specified = specifiedMeals(cart);
+  return specified ? specified + '/' + cart.special : '';
+}
+
+function breakdownItems({ totals, unspecified }) {
+  return [...totals].map(([code, count]) => '<li>' + count + ' × ' + escape(code) + '</li>').join('') +
+    (unspecified ? '<li>' + unspecified + ' Unspecified</li>' : '');
+}
+
+function specialDetails(cart) {
+  if (!specifiedMeals(cart) && !cart.notes) return '';
+  const breakdown = breakdownItems(specialMealBreakdown([cart]));
+  return '<div class="special-details">' + (breakdown ? '<ul>' + breakdown + '</ul>' : '') +
+    (cart.notes ? '<p>' + escape(cart.notes) + '</p>' : '') + '</div>';
+}
+
+function specialSummary(carts) {
+  const breakdown = specialMealBreakdown(carts);
+  return breakdown.totals.size ? '<section class="panel totals special-summary"><h2>Special Meals Summary</h2><ul>' +
+    breakdownItems(breakdown) + '</ul></section>' : '';
+}
+
+let calculated;
 function render() {
   let content;
   if (state.page === 3) {
-    const allocation = distribute(state.meals, activeCarts());
-    content = cartGrid(allocation.result) + totals(allocation) + resetButton();
+    const carts = activeCarts();
+    const signature = JSON.stringify([state.meals, carts.map(cart => [cart.capacity, cart.special])]);
+    if (signature !== calculated?.signature) {
+      calculated = { signature, allocation: distribute(state.meals, carts) };
+    }
+    const { allocation } = calculated;
+    content = cartGrid(allocation.result) + totals(allocation) + specialSummary(carts) + resetButton();
   } else {
     content = state.page === 2 ? setup() : start();
   }
@@ -211,6 +270,89 @@ function share() {
     '<div class="dialog-actions">' + button('copy', icon('↗') + 'Copy Link', 'outline') +
     button('native-share', icon('↑') + 'Share Link', 'outline') + '</div><p id="share-status" role="status" hidden></p>');
   dialog.classList.add('share-sheet');
+}
+
+let specialCartId;
+let proposedCode;
+
+function showSpecialMeals(id) {
+  specialCartId = id;
+  proposedCode = undefined;
+  const cart = cartAt(id);
+  const countButton = (action, mark, label) => button(action, mark, '', 'aria-label="' + label + '"');
+  showDialog('Special Meals — ' + escape(cart.name),
+    '<div class="spml-sheet-header"><strong id="spml-progress" aria-live="polite"></strong>' +
+    '<div class="stepper" aria-label="Total SPML">' +
+    countButton('spml-total-minus', '−', 'Decrease total SPML') + '<output id="spml-total"></output>' +
+    countButton('spml-total-plus', '+', 'Increase total SPML') + '</div></div>' +
+    '<div class="spml-notice" hidden><p role="alert"></p>' +
+    button('spml-accept', 'Increase total', 'outline', 'hidden') + '</div>' +
+    '<div class="spml-filters"><input type="search" aria-label="Search SPML codes" placeholder="Search codes" data-field="spml-search" autocomplete="off">' +
+    '<label><input type="checkbox" data-field="spml-filter"> Selected only</label></div>' +
+    '<div id="spml-codes" class="spml-codes"></div>' +
+    '<form id="spml-add"><input aria-label="Custom SPML code" placeholder="Add a code" maxlength="10" ' +
+    'autocapitalize="characters" spellcheck="false" required><button class="outline">Add</button></form>' +
+    '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
+    escape(cart.notes ?? '') + '</textarea></label>' + button('close', 'Done', 'primary wide'));
+  dialog.classList.add('spml-sheet');
+  renderSpecialMeals();
+}
+
+function renderSpecialMeals() {
+  const cart = cartAt(specialCartId);
+  dialog.querySelector('#spml-progress').textContent = specifiedMeals(cart) + '/' + cart.special + ' specified';
+  dialog.querySelector('#spml-total').textContent = cart.special;
+  const search = dialog.querySelector('[data-field=spml-search]').value.trim().toUpperCase();
+  const selected = dialog.querySelector('[data-field=spml-filter]').checked;
+  const codes = new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})]);
+  const shown = [...codes].filter(code => code.includes(search) && (!selected || cart.details?.[code]));
+  dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
+    const control = (action, mark, verb) => button(action, mark, '',
+      'data-code="' + code + '" aria-label="' + verb + ' ' + code + '"');
+    return '<div class="spml-code"><b>' + code + '</b><div class="stepper">' +
+      control('spml-code-minus', '−', 'Fewer') + '<output aria-label="' + code + ' quantity">' +
+      (cart.details?.[code] ?? 0) + '</output>' + control('spml-code-plus', '+', 'More') + '</div></div>';
+  }).join('') : '<p class="spml-empty">No matching codes.</p>';
+}
+
+function specialNotice(text, proposal) {
+  const notice = dialog.querySelector('.spml-notice');
+  proposedCode = proposal;
+  notice.querySelector('p').textContent = text;
+  notice.querySelector('button').hidden = !proposal;
+  notice.hidden = !text;
+}
+
+function changeSpecialTotal(cart, step) {
+  const total = cart.special + step;
+  if (total < 0) return '';
+  if (total < specifiedMeals(cart)) return 'Reduce the specified quantities before lowering total SPML.';
+  if (step > 0 && total > cart.capacity) return 'Special meals cannot exceed tray capacity.';
+  cart.special = total;
+  save();
+  return '';
+}
+
+function changeSpecialCode(code, step, increaseTotal = false) {
+  const cart = cartAt(specialCartId);
+  const quantity = Math.max(0, (cart.details?.[code] ?? 0) + step);
+  specialNotice('');
+  if (step > 0 && specifiedMeals(cart) >= cart.special) {
+    if (cart.special >= cart.capacity) {
+      specialNotice('Special meals cannot exceed tray capacity.');
+      return;
+    }
+    if (!increaseTotal) {
+      specialNotice('Increase total SPML to ' + (cart.special + 1) + ' to add ' + code + '?', code);
+      return;
+    }
+    cart.special++;
+  }
+  cart.details ??= {};
+  if (quantity) cart.details[code] = quantity;
+  else delete cart.details[code];
+  save();
+  renderSpecialMeals();
 }
 
 let renameId;
@@ -259,7 +401,7 @@ document.addEventListener('click', async event => {
     if (event.target === dialog) dialog.close();
     return;
   }
-  const { action, id, count, name } = target.dataset;
+  const { action, id, count, name, code } = target.dataset;
   switch (action) {
     case 'back': go(state.page - 1); break;
     case 'continue':
@@ -283,11 +425,23 @@ document.addEventListener('click', async event => {
     case 'special-minus':
     case 'special-plus': {
       const cart = cartAt(id);
-      cart.special = Math.min(maxNumber, Math.max(0, cart.special + (action === 'special-plus' ? 1 : -1)));
+      const card = target.closest('.cart-edit');
+      const warning = changeSpecialTotal(cart, action === 'special-plus' ? 1 : -1);
+      card.querySelector('.cart-warning').textContent = warning;
+      card.querySelector('.cart-warning').hidden = !warning;
       target.parentElement.querySelector('output').textContent = cart.special;
-      save();
+      card.querySelector('.specified-count').textContent = spmlCount(cart);
       break;
     }
+    case 'edit-spml': showSpecialMeals(id); break;
+    case 'spml-code-minus': changeSpecialCode(code, -1); break;
+    case 'spml-code-plus': changeSpecialCode(code, 1); break;
+    case 'spml-accept': if (proposedCode) changeSpecialCode(proposedCode, 1, true); break;
+    case 'spml-total-minus':
+    case 'spml-total-plus':
+      specialNotice(changeSpecialTotal(cartAt(specialCartId), action === 'spml-total-plus' ? 1 : -1));
+      renderSpecialMeals();
+      break;
     case 'calculate': {
       const invalid = activeCarts().find(cart => cart.special > cart.capacity);
       if (!invalid) {
@@ -330,6 +484,15 @@ document.addEventListener('input', event => {
   if (!field) return;
   if (field === 'rows') {
     cartAt(id).rows = input.value;
+    cartAt(id).overrideRows = true;
+  } else if (field === 'row-range') {
+    state.rowRanges[id] ??= ['', ''];
+    state.rowRanges[id][Number(input.dataset.position)] = input.value;
+  } else if (field === 'spml-notes') {
+    cartAt(specialCartId).notes = input.value;
+  } else if (field === 'spml-search' || field === 'spml-filter') {
+    renderSpecialMeals();
+    return;
   } else {
     const digits = input.value.replace(/[^0-9]/g, '');
     const value = Math.min(Number(max), Number(digits));
@@ -347,6 +510,19 @@ document.addEventListener('input', event => {
   save();
 });
 
+document.addEventListener('paste', event => {
+  const input = event.target;
+  if (input.dataset?.field !== 'row-range') return;
+  const values = event.clipboardData?.getData('text').split(/\s*[-–—]\s*/).map(value => value.trim());
+  if (values?.length !== 2 || values.some(value => !value || value.length > 24)) return;
+  event.preventDefault();
+  state.rowRanges[input.dataset.id] = values;
+  input.parentElement.querySelectorAll('input').forEach((endpoint, index) => {
+    endpoint.value = values[index];
+  });
+  save();
+});
+
 document.addEventListener('focusout', event => {
   const input = event.target;
   if (input.dataset.max && !input.value && !(input.dataset.field === 'count' && state.page === 1)) {
@@ -354,12 +530,24 @@ document.addEventListener('focusout', event => {
   }
 });
 document.addEventListener('submit', event => {
+  if (event.target.id === 'spml-add') {
+    event.preventDefault();
+    const input = event.target.querySelector('input');
+    const code = input.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{2,10}$/.test(code)) {
+      specialNotice('Enter a code with 2–10 letters or numbers.');
+      return;
+    }
+    changeSpecialCode(code, 1);
+    input.value = '';
+    return;
+  }
   if (event.target.id !== 'name-form') return;
   event.preventDefault();
   applyName(event.target.querySelector('input').value);
 });
 dialog.addEventListener('close', () => {
-  if (dialog.querySelector('#count-editor')) render();
+  if (dialog.querySelector('#count-editor') || dialog.classList.contains('spml-sheet')) render();
 });
 
 if (new URLSearchParams(location.search).has('open')) {
@@ -372,7 +560,12 @@ if ('serviceWorker' in navigator) {
     worker.controller?.postMessage({ type: 'check-offline' });
   }
   worker.addEventListener('controllerchange', checkOffline);
-  window.addEventListener('online', checkOffline);
   window.addEventListener('pageshow', checkOffline);
-  worker.register('./sw.js').then(checkOffline).catch(() => {});
+  worker.register('./sw.js').then(registration => {
+    checkOffline();
+    window.addEventListener('online', () => {
+      checkOffline();
+      registration.update().catch(() => {});
+    });
+  }).catch(() => {});
 }

@@ -23,6 +23,7 @@ async function noHorizontalOverflow(page) {
 
 test('full service plan, share, persistence and offline use', async ({ page, context, baseURL }, info) => {
   const project = info.project.name;
+  if (project === 'iPhone' && screenshots) test.setTimeout(240_000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
@@ -173,4 +174,80 @@ test('a missing offline resource is repaired when the connection returns', async
   await expect.poll(() => page.evaluate(async () =>
     Boolean(await caches.match(new URL('./icon-512.png', location.href).href))),
   { timeout: 15_000 }).toBe(true);
+});
+
+test('shared row ranges and optional SPML details survive offline edits', async ({ page, context }, info) => {
+  await page.goto('./');
+  await page.getByRole('textbox', { name: 'Number of carts' }).fill('3');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('textbox', { name: 'Rows from L1 and R1' }).fill('25');
+  await page.getByRole('textbox', { name: 'Rows to L1 and R1' }).fill('37');
+  await page.getByRole('textbox', { name: 'Rows from By Hand' }).fill('28');
+  await page.getByRole('textbox', { name: 'Rows to By Hand' }).fill('last');
+  await page.getByRole('textbox', { name: 'Chicken meals' }).fill('120');
+  for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'More special meals for L1' }).click();
+  await page.getByRole('button', { name: 'Specify SPML for L1' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('heading', { name: 'Special Meals — L1' })).toBeVisible();
+  await expect.poll(async () => {
+    const box = await sheet.boundingBox();
+    return Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2);
+  }).toBeLessThan(6);
+  await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(17);
+  const search = sheet.getByRole('searchbox', { name: 'Search SPML codes' });
+  await search.fill('vgml');
+  await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(1);
+  await sheet.getByRole('button', { name: 'More VGML' }).click();
+  await sheet.getByRole('button', { name: 'More VGML' }).click();
+  await search.fill('AVML');
+  await sheet.getByRole('button', { name: 'More AVML' }).click();
+  await sheet.getByRole('textbox', { name: 'Custom SPML code' }).fill('zzml');
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+  await sheet.getByRole('textbox', { name: 'Additional notes' }).fill('Serve first');
+  await expect(sheet.getByText('4/7 specified')).toBeVisible();
+  await search.clear();
+  await sheet.getByRole('checkbox', { name: 'Selected only' }).check();
+  await expect(sheet.getByRole('button', { name: /^More [A-Z]+$/ })).toHaveCount(3);
+  await screenshot(page, info.project.name, '07-spml');
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Specify SPML for L1' })).toContainText('4/7');
+  await noHorizontalOverflow(page);
+  await page.getByRole('button', { name: 'Calculate Distribution' }).click();
+  await expect(page.getByRole('textbox', { name: 'Rows for L1' })).toHaveValue('25–37');
+  await expect(page.getByRole('textbox', { name: 'Rows for R1' })).toHaveValue('25–37');
+  await expect(page.getByRole('textbox', { name: 'Rows for By Hand' })).toHaveValue('28–last');
+  const left = page.locator('.plan-card').first();
+  await expect(left.getByText('2 × VGML')).toBeVisible();
+  await expect(left.getByText('3 Unspecified')).toBeVisible();
+  await expect(left.getByText('Serve first')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Special Meals Summary' })).toBeVisible();
+  await expect(page.getByText('Special meals (SPML)', { exact: true }).locator('..')).toContainText('7');
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    { timeout: 75_000 }).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(left.getByText('Serve first')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('textbox', { name: 'Rows for By Hand' })).toHaveValue('28–last');
+  await left.getByRole('button', { name: 'Edit SPML for L1' }).click();
+  const minus = sheet.getByRole('button', { name: 'Decrease total SPML' });
+  await minus.click();
+  await minus.click();
+  await minus.click();
+  await minus.click();
+  await expect(sheet.getByRole('alert')).toContainText('Reduce the specified quantities');
+  await sheet.getByRole('button', { name: 'More VGML' }).click();
+  await expect(sheet.getByRole('alert')).toContainText('Increase total SPML to 5');
+  await sheet.getByRole('button', { name: 'Increase total', exact: true }).click();
+  await expect(sheet.getByText('5/5 specified')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(left.getByText('3 × VGML')).toBeVisible();
+  await expect(left.getByRole('button', { name: 'Edit SPML for L1' })).toHaveText('5 SPML');
+  await expect(page.getByText('Unallocated Chicken').locator('..')).toContainText('5');
+  await page.getByRole('button', { name: 'Reset and Start Again' }).click();
+  await page.getByRole('button', { name: 'Yes' }).click();
+  await expect(page.getByRole('textbox', { name: 'Number of carts' })).toHaveValue('');
+  expect(await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('galley-meal-plan-v1'));
+    return [saved.carts, saved.hand, saved.rowRanges];
+  })).toEqual([[], null, {}]);
 });

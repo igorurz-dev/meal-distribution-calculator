@@ -1,6 +1,8 @@
 # Galley Meals
 
-Open [the public calculator](https://meal-distribution-calculator.pages.dev/) in a browser and select the number of carts. Enter regular-meal counts, cart capacities, and special meals, then choose **Calculate Distribution**. Use **Rows** on the Service Plan to record seat rows.
+Open [the public calculator](https://meal-distribution-calculator.pages.dev/) in a browser and select the number of carts. Enter regular-meal counts, cart capacities, and special meals, then choose **Calculate Distribution**. On the setup screen, **Rows** has two text fields for each cart pair and for **By Hand**. Enter a range such as `25–37` or `28–last`. The Service Plan shows this range in each applicable card. You can edit the rows for an individual cart there.
+
+Use **Specify SPML** to optionally break a cart’s SPML total down by code. Search codes, filter to those selected, add a custom code, and enter notes in the same window. Code quantities are included in the cart’s existing SPML count. Adding beyond that total asks whether to increase it, provided the cart has enough space. To decrease the total below the specified quantity, reduce the code quantities first. Tap the SPML count in the Service Plan to edit it there. The compact summary appears when at least one code is specified.
 
 The plan stays in local storage. The QR code contains the site URL with a start-screen flag. Opening it on a device with an existing plan returns to the first screen with that device's values available. Reset requires confirmation. The form supports 1–200 carts and whole-number counts up to 999,999,999 per field.
 
@@ -24,6 +26,8 @@ The primary site is a Cloudflare Pages Direct Upload project. Run `npx wrangler 
 
 Edit the static files in `dist/`. If cached files change, increment the cache version in `dist/sw.js`. Commit and push to this repository's `main`, then deploy to Cloudflare Pages. To update the [original GitHub Pages address](https://igorurz-dev.github.io/meal-distribution-calculator/), publish the static subtree with `git subtree push --prefix dist origin gh-pages`. Each address keeps its own local plans and offline cache.
 
+The [rollback tag](https://github.com/igorurz-dev/meal-distribution-calculator/tree/galley-before-spml-20261211) marks the previous production release. To roll back, check out that tag in a separate checkout and deploy its `dist/` to the same Cloudflare Pages project. Existing QR codes continue to point to the production hostname.
+
 Run the allocation and browser checks:
 
 ```sh
@@ -31,6 +35,7 @@ npm ci
 node --test tests/allocation.test.mjs
 npx playwright install chromium webkit
 npx playwright test
+node tests/pwa-upgrade.mjs
 ```
 
 The browser suite starts a local Python HTTP server. Set `GALLEY_BASE_URL` to test an existing deployment. Set `GALLEY_SCREENSHOTS` to a directory to save iPhone-emulated screenshots and a decodable QR crop.

@@ -23,3 +23,9 @@ Ten Playwright tests passed on the public GitHub Pages build across the five bro
 ## Cloudflare Pages — 11 December 2026
 
 The [permanent Cloudflare Pages site](https://meal-distribution-calculator.pages.dev/) served the release over HTTPS without sign-in. All four Playwright tests passed on the production address using iPhone/WebKit and Android/Chromium profiles. The tests decoded the [crew QR](screenshots/qr.png) to the production start screen, confirmed standalone metadata, reopened the saved plan offline, and checked that the indicator disappeared when a required cached resource was missing and returned after recovery. The screenshots above were captured on the new primary site.
+
+## Rows and Special Meals — 11 December 2026
+
+The allocation regression suite passed all 25,000 randomized cases. In a persistent iPhone 14 WebKit profile, the previous release reopened offline with the saved plan, stayed available after a required update resource returned an error, and then upgraded automatically when every resource was available. The original rows, meals, and SPML totals survived the upgrade.
+
+The [rollback tag](https://github.com/igorurz-dev/meal-distribution-calculator/tree/galley-before-spml-20261211) points to the previous release. The original [crew QR](screenshots/qr.png) decodes to the existing Cloudflare production start screen.
