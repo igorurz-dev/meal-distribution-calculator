@@ -39,6 +39,12 @@ Fresh iPhone 14 WebKit profiles opened the published site with no selected cart 
 
 The production check confirmed the gold Special meals per cart label, the plane marker centered above the stronger aisle divider, and movement in the Service Plan header. With reduced motion enabled, the flight animation stopped. The plan, row ranges, and aisle marker reopened offline.
 
+## Handover Form — 11 December 2026
+
+Playwright covered the seven beverage inputs, the zero floor, Save Handover, all three unsaved-exit choices, both reset choices, and saving while offline. The tests passed in iPhone 14 WebKit profiles with and without the Safari toolbar allowance and in a 320-pixel Chromium profile. The retained Meal Count and Handover values survived resetting the other feature. A separate upgrade exercise confirmed that a saved Meal Count plan survived a failed cache update and the subsequent successful update.
+
+The production check opened [the original QR](screenshots/qr.png) on the original HTTPS address and verified offline reopening of both the counts and the beverage art. The PWA manifest remained byte-identical. [Meal Count tabs](screenshots/01-start.png) and [Handover Form](screenshots/08-handover.png) were captured in the fullscreen iPhone 14 profile. A physical managed iPhone was unavailable in this session.
+
 ## Mobile layout and alignment — 11 December 2026
 
 On the production site, the opening panel reached the bottom of the emulated iPhone 14 display at both 390 × 664 in Safari and 390 × 844 in standalone mode, without vertical overflow. Reset remained above the bottom safe area. The Rows inputs were centered on the cart grid, the Service Plan showed its central dashed divider, and the SPML editor used **Save**. The published trolley and both installation icons matched the preceding release byte for byte.
