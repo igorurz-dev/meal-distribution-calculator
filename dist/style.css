@@ -199,6 +199,21 @@ dialog::backdrop { background: #21121870; }
   .start-panel .hint { margin-bottom: 7px; }
   .start-panel .wide { margin-top: 4px; }
 }
+@media (max-width: 459px) {
+  #app[data-page="3"] .masthead { padding-bottom: 7px; }
+  .plan-title { min-height: 35px; margin-top: 0; }
+  .plan-card { padding-block: 5px; }
+  .plan-card .cart-name { min-height: 34px; }
+  .rows input { height: 23px; }
+  .cart-meals > div { font-size: 1.14rem; line-height: 1.12; }
+  .cart-meals .meal-icon { width: 21px; height: 21px; }
+  .totals { margin-top: 10px; padding-block: 9px; }
+  .totals-top { grid-template-columns: minmax(52px, .9fr) minmax(0, 2.45fr); padding-block: 4px; }
+  .legend li, .summary li { padding-block: 3px; line-height: 1.25; }
+  .summary .symbol { line-height: 1.05; }
+  .summary .all-meals { padding-block: 4px; }
+  .totals > p { margin-top: 5px; line-height: 1.2; }
+}
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   .sheet[open], .center-dialog[open], .plane { animation: none; }

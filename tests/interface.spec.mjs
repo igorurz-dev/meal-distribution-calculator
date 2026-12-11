@@ -8,7 +8,13 @@ const screenshots = process.env.GALLEY_SCREENSHOTS;
 async function screenshot(page, project, file) {
   if (project !== 'iPhone' || !screenshots) return;
   await mkdir(screenshots, { recursive: true });
-  await page.screenshot({ path: screenshots + '/' + file + '.png', fullPage: true });
+  const dialogOpen = await page.getByRole('dialog').isVisible();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.screenshot({
+    path: screenshots + '/' + file + '.png',
+    fullPage: !dialogOpen,
+    animations: 'disabled',
+  });
 }
 
 async function noHorizontalOverflow(page) {
@@ -94,7 +100,15 @@ test('full service plan, share, persistence and offline use', async ({ page, con
   await page.getByRole('button', { name: 'No', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Beef meals' })).toHaveValue('50');
   await noHorizontalOverflow(page);
-  await screenshot(page, project, '02-distribution');
+  if (project === 'iPhone' && screenshots) {
+    await page.getByRole('button', { name: 'Carts: 4' }).click();
+    await page.getByRole('textbox', { name: 'Number of carts' }).fill('5');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await screenshot(page, project, '02-distribution');
+    await page.getByRole('button', { name: 'Carts: 5' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '4', exact: true }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
   await page.getByRole('button', { name: 'Calculate Distribution' }).click();
   await expect(page.getByRole('heading', { name: 'Service Plan' })).toBeVisible();
   await expect(page.locator('.plan-card').first().locator('.cart-meals strong')).toHaveText(['8', '15', '15']);
