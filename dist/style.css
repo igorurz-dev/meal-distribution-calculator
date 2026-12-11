@@ -77,7 +77,7 @@ h2 { color: var(--deep); line-height: 1.1; letter-spacing: -.035em; }
 .beverage-row:last-child { border-bottom: 0; }
 .beverage-row .beverage-icon { width: 35px; height: 35px; }
 .beverage-row strong { min-width: 0; font-size: clamp(.77rem, 3.5vw, 1rem); line-height: 1.12; }
-.beverage-steps { display: flex; gap: 4px; }
+.beverage-steps { display: flex; gap: 4px; margin-inline-end: clamp(14px, 5vw, 24px); }
 .beverage-steps button { width: 33px; min-height: 36px; border: 0; border-radius: 11px; background: linear-gradient(#fae8ee, #f2d0db); color: var(--wine); font-weight: 750; line-height: 1; font-size: 1.21rem; }
 .beverage-row input { min-height: 36px; padding: 3px 2px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; font-size: 1.18rem; }
 #handover-message { margin-top: 6px; color: var(--deep); text-align: center; font-size: .83rem; }
