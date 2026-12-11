@@ -139,11 +139,11 @@ input[inputmode=numeric] { text-align: center; font-weight: 760; }
 .side-labels span { justify-self: center; background: #dbe7f0; color: #233e57; border: 1px solid #b4c9dc; border-radius: 14px; padding: 3px 10px; font-size: .79rem; font-weight: 750; }
 .side-labels span:last-child { background: #dcebe5; color: #264b40; border-color: #b5d1c5; }
 .cabin-plane { width: 23px; aspect-ratio: 1; background: #c08e9d; clip-path: polygon(48% 0, 53% 0, 57% 13%, 57% 40%, 95% 66%, 95% 77%, 57% 64%, 57% 86%, 70% 94%, 70% 100%, 50% 95%, 29% 100%, 29% 94%, 43% 86%, 43% 64%, 5% 77%, 5% 66%, 43% 40%, 43% 13%); }
-.cart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; background: linear-gradient(to bottom, #9d6b7f 56%, transparent 56%) center top / 1px 10px repeat-y; }
-#app[data-page="3"] .cart-grid { column-gap: clamp(11px, 3.6vw, 18px); background: linear-gradient(to bottom, #76344f 60%, transparent 60%) center top / 2px 13px repeat-y; }
+.cart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; background: var(--runway-markings) center 4px / 7px 6px no-repeat, var(--runway-surface) center / 7px 100% no-repeat; --runway-surface: linear-gradient(90deg, #c6a7b5 1px, #634956 1px calc(100% - 1px), #c6a7b5 calc(100% - 1px)); --runway-markings: linear-gradient(90deg, transparent 23%, #fff6fa 23% 42%, transparent 42% 58%, #fff6fa 58% 77%, transparent 77%); }
+#app[data-page="3"] .cart-grid { column-gap: clamp(11px, 3.6vw, 18px); background-size: 9px 7px, 9px 100%; }
 .plan-divider { display: grid; justify-items: center; align-items: start; position: relative; height: 30px; }
 .plan-divider::before { content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 24px; height: 24px; border: 1px solid #fff8; border-radius: 50%; background: #fbeef2; box-shadow: 0 2px 5px #35152465; }
-.plan-divider::after { content: ""; position: absolute; left: 50%; bottom: 0; height: 6px; translate: -50% 0; border-left: 2px dashed #76344f; }
+.plan-divider::after { content: ""; position: absolute; left: 50%; bottom: 0; height: 6px; translate: -50% 0; width: 9px; background: #634956; border-radius: 2px 2px 0 0; }
 .plan-divider .cabin-plane { z-index: 1; width: 17px; margin-top: 4px; background: #76344f; }
 .cart-edit { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-width: 0; gap: 5px; padding: 6px; border-radius: 15px; box-shadow: var(--shadow); background: #fff7f8; }
 .cart-edit > img { width: clamp(18px, 6.1vw, 37px); }
