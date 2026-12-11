@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const prefix = 'galley-meals:' + scope + ':';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const files = ['index.html', 'style.css', 'app.mjs', 'allocation.mjs', 'qr.js',
-  'cart.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  'cabin.webp', 'cart.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, scope).href);
 
 self.addEventListener('install', event => {
