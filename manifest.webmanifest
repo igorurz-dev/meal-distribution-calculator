@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Meal Distribution Calculator",
+  "short_name": "Galley Meals",
+  "description": "Plan meal distribution across aircraft galley carts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7edef",
+  "theme_color": "#650b2b",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
