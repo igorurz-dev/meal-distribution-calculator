@@ -328,6 +328,10 @@ dialog::backdrop { background: #21121870; }
   #app[data-page="2"] .wide, .start-panel .wide { min-height: 49px; }
 }
 @media (max-width: 459px) and (max-height: 729px) {
+  #app[data-page="handover"] .masthead { padding-block: calc(var(--safe-top) + 9px) 8px; }
+  .handover-intro { padding: 7px; }
+  .handover-panel .beverage-row { min-height: 44px; }
+  .handover-panel .wide { min-height: 44px; }
   #app[data-page="1"] .masthead { padding-top: calc(var(--safe-top) + 9px); padding-bottom: 9px; }
   #app[data-page="1"] .brand { margin-top: 8px; }
   .start-panel { gap: 2px; padding-block: 9px max(6px, var(--safe-bottom)); }
