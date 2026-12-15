@@ -291,10 +291,15 @@ function share() {
 }
 
 let specialCartId;
+let orderedSpecialCodes;
+const selectedThroughSearch = new Set();
 
 function showSpecialMeals(id) {
   specialCartId = id;
   const cart = cartAt(id);
+  orderedSpecialCodes = [...new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})])];
+  orderedSpecialCodes.sort((left, right) => Number(Boolean(cart.details?.[right])) - Number(Boolean(cart.details?.[left])));
+  selectedThroughSearch.clear();
   const countButton = (action, mark, label) => button(action, mark, '', 'aria-label="' + label + '"');
   showDialog('Special Meals — ' + escape(cart.name),
     '<div class="spml-sheet-header"><strong id="spml-progress" aria-live="polite"></strong>' +
@@ -326,9 +331,7 @@ function renderSpecialMeals() {
   notes.innerHTML = (cart.unspecifiedNotes ?? []).map((note, index) => '<li><span>' + escape(note) + '</span>' +
     button('spml-delete-note', 'Delete', 'spml-delete-note', 'data-id="' + index + '" aria-label="Delete unspecified meal ' + (index + 1) + '"') + '</li>').join('');
   notes.hidden = !cart.unspecifiedNotes?.length;
-  const codes = [...new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})])];
-  codes.sort((left, right) => Number(Boolean(cart.details?.[right])) - Number(Boolean(cart.details?.[left])));
-  const shown = codes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
+  const shown = orderedSpecialCodes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
   dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
     const control = (action, mark, verb) => button(action, mark, '',
       'data-code="' + code + '" aria-label="' + verb + ' ' + code + '"');
@@ -372,6 +375,7 @@ function changeSpecialCode(code, step) {
     cart.special++;
   }
   cart.details ??= {};
+  if (step > 0 && dialog.querySelector('[data-field=spml-search]').value.trim()) selectedThroughSearch.add(code);
   if (quantity) cart.details[code] = quantity;
   else delete cart.details[code];
   save();
@@ -608,6 +612,12 @@ document.addEventListener('input', event => {
   } else if (field === 'spml-notes') {
     cartAt(specialCartId).notes = input.value;
   } else if (field === 'spml-search' || field === 'spml-filter') {
+    if (field === 'spml-search' && !input.value.trim() && selectedThroughSearch.size) {
+      const cart = cartAt(specialCartId);
+      const promote = code => selectedThroughSearch.has(code) && Boolean(cart.details?.[code]);
+      orderedSpecialCodes.sort((left, right) => Number(promote(right)) - Number(promote(left)));
+      selectedThroughSearch.clear();
+    }
     renderSpecialMeals();
     return;
   } else {

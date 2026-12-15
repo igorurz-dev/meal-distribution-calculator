@@ -395,8 +395,10 @@ dialog::backdrop { background: #21121870; }
 
 .row-range-inputs input:focus::placeholder { color: transparent; }
 .right-cart-name { border-color: #b5d1c5; background: #dcebe5; color: #264b40; }
-.share-sheet .close { min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid #e9c5d2; background: #f7dce6; color: #6b1940; font-weight: 750; }
+.share-sheet .close { border-radius: 50%; border: 1px solid #e9c5d2; background: #f7dce6; color: #6b1940; font-weight: 750; }
 .share-sheet .dialog-heading { touch-action: pan-x; }
+.share-sheet .dialog-heading, .spml-sheet .dialog-heading { margin-inline-end: -5px; gap: 10px; }
+.share-sheet .close, .spml-sheet .close { flex: 0 0 32px; min-width: 32px; min-height: 32px; padding: 0; font-size: 1.2rem; line-height: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .share-sheet[open] { animation: share-slide-in .36s cubic-bezier(.19, 1, .32, 1); }
   .share-sheet[open]::backdrop { animation: share-backdrop-in .3s ease-out; }
