@@ -127,7 +127,7 @@ input[inputmode=numeric] { text-align: center; font-weight: 760; }
 .meal-label { display: flex; justify-content: center; align-items: center; min-height: 44px; }
 .meal-label > span { display: inline-flex; align-items: center; justify-content: center; min-width: 0; color: var(--meal); font-weight: 750; font-size: clamp(.68rem, 2.65vw, .97rem); text-align: center; line-height: 1.05; }
 .meal-label .meal-icon { margin-right: 3px; vertical-align: middle; }
-.meal-label .meal-icon { width: 18px; height: 18px; }
+.meal-label .meal-icon { width: 22px; height: 22px; }
 .meal-icon { display: inline-block; width: 22px; height: 22px; font-size: 1rem; line-height: 22px; flex: none; }
 .meal-icon:is(.chicken, .beef, .leaf) { background: url("./meals.png") center top / 100% 300% no-repeat; }
 .meal-icon.beef { background-position-y: 50%; }
@@ -286,7 +286,15 @@ dialog::backdrop { background: #21121870; }
 .spml-sheet .spml-code { border-color: #ffffff1b; }
 .spml-sheet .spml-code b { font-size: .87rem; }
 .spml-sheet :is(input, textarea, .outline) { background: #ffffff0e; border-color: #ffffff34; color: inherit; }
-.spml-sheet input::placeholder { color: #dfcdd5; opacity: 1; }
+.spml-sheet input:not(:focus)::placeholder { color: #fff7fa99; opacity: 1; }
+.row-range-inputs input::placeholder { color: #76516b99; opacity: 1; }
+.spml-search { position: relative; }
+.spml-search span { position: absolute; inset-inline-start: 12px; top: 50%; width: 11px; height: 11px; transform: translateY(-65%); border: 2px solid currentColor; border-radius: 50%; pointer-events: none; }
+.spml-search span::after { content: ""; position: absolute; inset: 7px auto auto 7px; width: 6px; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left; }
+.spml-search:not(:focus-within) input:placeholder-shown { padding-inline-start: 34px; }
+.spml-search:focus-within span, .spml-search:has(input:not(:placeholder-shown)) span { display: none; }
+.spml-search input:focus::placeholder { color: transparent; }
+.spml-add-more { margin-inline-start: 6px; flex-shrink: 0; min-height: 32px; padding: 3px 8px; border: 1px solid #bfd4e2; border-radius: 7px; background: #e0edf5; color: #233e57; font-size: .78rem; font-weight: 750; }
 .spml-sheet .primary { background: linear-gradient(#ac2662, #8e164e); }
 @media (min-width: 460px) {
   .content { padding: 0 17px; }

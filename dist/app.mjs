@@ -54,7 +54,7 @@ function rowRange(id, name) {
   const endpoint = (value, position, label) =>
     '<input type="text" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="row-range"' +
     ' data-id="' + group + '" data-position="' + position + '" aria-label="Rows ' + label + ' ' + escape(name) +
-    '" value="' + escape(value) + '">';
+    '" placeholder="' + label + '" value="' + escape(value) + '">';
   return '<div class="row-range"><span>Rows</span><div class="row-range-inputs">' +
     endpoint(from, 0, 'from') + '<span aria-hidden="true">–</span>' + endpoint(to, 1, 'to') + '</div></div>';
 }
@@ -290,11 +290,9 @@ function share() {
 }
 
 let specialCartId;
-let proposedCode;
 
 function showSpecialMeals(id) {
   specialCartId = id;
-  proposedCode = undefined;
   const cart = cartAt(id);
   const countButton = (action, mark, label) => button(action, mark, '', 'aria-label="' + label + '"');
   showDialog('Special Meals — ' + escape(cart.name),
@@ -302,14 +300,14 @@ function showSpecialMeals(id) {
     '<div class="stepper" aria-label="Total SPML">' +
     countButton('spml-total-minus', '−', 'Decrease total SPML') + '<output id="spml-total"></output>' +
     countButton('spml-total-plus', '+', 'Increase total SPML') + '</div></div>' +
-    '<div class="spml-notice" hidden><p role="alert"></p>' +
-    button('spml-accept', 'Increase total', 'outline', 'hidden') + '</div>' +
-    '<div class="spml-filters"><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off">' +
+    '<div class="spml-notice" hidden><p role="alert"></p></div>' +
+    '<div class="spml-filters"><div class="spml-search"><span aria-hidden="true"></span><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off"></div>' +
     '<label><input type="checkbox" data-field="spml-filter"> Show selected only</label></div>' +
     '<div id="spml-codes" class="spml-codes"></div>' +
     '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
     escape(cart.notes ?? '') + '</textarea></label>' +
-    '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output></div>' +
+    '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output>' +
+    button('spml-total-plus', 'Add more', 'spml-add-more', 'aria-label="Add more unspecified special meals"') + '</div>' +
     button('close', 'Save', 'primary wide'));
   dialog.classList.add('spml-sheet');
   renderSpecialMeals();
@@ -334,11 +332,9 @@ function renderSpecialMeals() {
   }).join('') : '<p class="spml-empty">No matching codes.</p>';
 }
 
-function specialNotice(text, proposal) {
+function specialNotice(text) {
   const notice = dialog.querySelector('.spml-notice');
-  proposedCode = proposal;
   notice.querySelector('p').textContent = text;
-  notice.querySelector('button').hidden = !proposal;
   notice.hidden = !text;
 }
 
@@ -352,17 +348,13 @@ function changeSpecialTotal(cart, step) {
   return '';
 }
 
-function changeSpecialCode(code, step, increaseTotal = false) {
+function changeSpecialCode(code, step) {
   const cart = cartAt(specialCartId);
   const quantity = Math.max(0, (cart.details?.[code] ?? 0) + step);
   specialNotice('');
   if (step > 0 && specifiedMeals(cart) >= cart.special) {
     if (cart.special >= cart.capacity) {
       specialNotice('Special meals cannot exceed tray capacity.');
-      return;
-    }
-    if (!increaseTotal) {
-      specialNotice('Increase total SPML to ' + (cart.special + 1) + ' to add ' + code + '?', code);
       return;
     }
     cart.special++;
@@ -523,7 +515,6 @@ document.addEventListener('click', async event => {
     case 'edit-spml': showSpecialMeals(id); break;
     case 'spml-code-minus': changeSpecialCode(code, -1); break;
     case 'spml-code-plus': changeSpecialCode(code, 1); break;
-    case 'spml-accept': if (proposedCode) changeSpecialCode(proposedCode, 1, true); break;
     case 'spml-total-minus':
     case 'spml-total-plus':
       specialNotice(changeSpecialTotal(cartAt(specialCartId), action === 'spml-total-plus' ? 1 : -1));
@@ -614,6 +605,11 @@ document.addEventListener('paste', event => {
     endpoint.value = values[index];
   });
   save();
+});
+
+document.addEventListener('focusin', event => {
+  const input = event.target;
+  if (input.dataset.field === 'meal' && input.value === '0') input.value = '';
 });
 
 document.addEventListener('focusout', event => {

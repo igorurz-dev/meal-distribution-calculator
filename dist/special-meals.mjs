@@ -1,5 +1,5 @@
 export const specialMealCodes = [
-  'VGML', 'AVML', 'VLML', 'VOML', 'VJML', 'RVML', 'HNML', 'KSML', 'DBML',
+  'VGML', 'AVML', 'VLML', 'VOML', 'VJML', 'RVML', 'HNML', 'KSML', 'DBML', 'GFML',
   'NLML', 'LSML', 'LFML', 'LCML', 'BLML', 'FPML', 'CHML', 'CVML',
 ];
 
