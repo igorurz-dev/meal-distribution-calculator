@@ -142,7 +142,8 @@ function mealForm() {
 }
 
 function card(cart, id, plan) {
-  const name = button('rename', escape(cart.name) + chevron, 'cart-name', 'data-id="' + id + '"');
+  const nameClass = id !== 'hand' && Number(id) % 2 ? 'cart-name right-cart-name' : 'cart-name';
+  const name = button('rename', escape(cart.name) + chevron, nameClass, 'data-id="' + id + '"');
   const hand = id === 'hand' ? ' hand' : '';
   if (plan) {
     return '<article class="panel plan-card' + hand + '"><div class="cart-heading">' + cartImage + name +
@@ -271,8 +272,8 @@ function render() {
   app.innerHTML = header() + (state.page === 1 ? toolTabs() : '') + '<div class="content">' + content + '</div>';
 }
 
-function showDialog(title, html, centered = false) {
-  dialog.className = centered ? 'center-dialog' : 'sheet';
+function showDialog(title, html, centered = false, sheetClass = '') {
+  dialog.className = centered ? 'center-dialog' : ('sheet ' + sheetClass).trimEnd();
   dialog.innerHTML = '<div class="dialog-heading"><h2 id="dialog-title">' + title + '</h2>' +
     (centered ? '' : button('close', '×', 'close', 'aria-label="Close"')) + '</div>' + html;
   dialog.showModal();
@@ -286,19 +287,15 @@ function share() {
     '<p>Let others quickly open this tool by scanning the QR code.</p></div>' +
     '<div class="qr-image">' + qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, alt: 'QR code for the calculator' }) + '</div>' +
     '<div class="dialog-actions">' + button('copy', icon('↗') + 'Copy Link', 'outline') +
-    button('native-share', icon('↑') + 'Share Link', 'outline') + '</div><p id="share-status" role="status" hidden></p>');
-  dialog.classList.add('share-sheet');
+    button('native-share', icon('↑') + 'Share Link', 'outline') + '</div><p id="share-status" role="status" hidden></p>', false, 'share-sheet');
 }
 
 let specialCartId;
-let orderedSpecialCodes;
 
 function showSpecialMeals(id) {
   specialCartId = id;
   const cart = cartAt(id);
   const countButton = (action, mark, label) => button(action, mark, '', 'aria-label="' + label + '"');
-  orderedSpecialCodes = [...new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})])];
-  orderedSpecialCodes.sort((left, right) => Number(Boolean(cart.details?.[right])) - Number(Boolean(cart.details?.[left])));
   showDialog('Special Meals — ' + escape(cart.name),
     '<div class="spml-sheet-header"><strong id="spml-progress" aria-live="polite"></strong>' +
     '<div class="stepper" aria-label="Total SPML">' +
@@ -329,7 +326,9 @@ function renderSpecialMeals() {
   notes.innerHTML = (cart.unspecifiedNotes ?? []).map((note, index) => '<li><span>' + escape(note) + '</span>' +
     button('spml-delete-note', 'Delete', 'spml-delete-note', 'data-id="' + index + '" aria-label="Delete unspecified meal ' + (index + 1) + '"') + '</li>').join('');
   notes.hidden = !cart.unspecifiedNotes?.length;
-  const shown = orderedSpecialCodes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
+  const codes = [...new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})])];
+  codes.sort((left, right) => Number(Boolean(cart.details?.[right])) - Number(Boolean(cart.details?.[left])));
+  const shown = codes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
   dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
     const control = (action, mark, verb) => button(action, mark, '',
       'data-code="' + code + '" aria-label="' + verb + ' ' + code + '"');
@@ -643,7 +642,13 @@ document.addEventListener('paste', event => {
 
 document.addEventListener('focusin', event => {
   const input = event.target;
+  if (state.page === 1 && input.dataset.field === 'count' && input.value) input.select();
   if (input.dataset.field === 'meal' && input.value === '0') input.value = '';
+});
+
+document.addEventListener('click', event => {
+  const input = event.target;
+  if (state.page === 1 && input.dataset.field === 'count' && input.value) input.select();
 });
 
 document.addEventListener('focusout', event => {
@@ -657,6 +662,22 @@ document.addEventListener('submit', event => {
   event.preventDefault();
   applyName(event.target.querySelector('input').value);
 });
+let shareTouchStart;
+dialog.addEventListener('touchstart', event => {
+  shareTouchStart = dialog.classList.contains('share-sheet') && event.touches.length === 1 &&
+    dialog.scrollTop === 0 && dialog.contains(event.target) && !event.target.closest('button')
+    ? event.touches[0] : undefined;
+}, { passive: true });
+dialog.addEventListener('touchend', event => {
+  if (!shareTouchStart) return;
+  const end = [...event.changedTouches].find(touch => touch.identifier === shareTouchStart.identifier);
+  if (!end) return;
+  const down = end.clientY - shareTouchStart.clientY;
+  const sideways = Math.abs(end.clientX - shareTouchStart.clientX);
+  shareTouchStart = undefined;
+  if (down > 55 && down > sideways && dialog.open && dialog.classList.contains('share-sheet')) dialog.close();
+}, { passive: true });
+dialog.addEventListener('touchcancel', () => { shareTouchStart = undefined; });
 dialog.addEventListener('close', () => {
   if (dialog.querySelector('#count-editor') || dialog.classList.contains('spml-sheet')) render();
 });

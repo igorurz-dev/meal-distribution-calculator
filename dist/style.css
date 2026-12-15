@@ -392,3 +392,14 @@ dialog::backdrop { background: #21121870; }
 .spml-unspecified-notes li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .spml-unspecified-notes li span { min-width: 0; }
 .spml-delete-note { flex: none; min-height: 30px; padding: 3px 8px; border: 1px solid #e2a7bd; border-radius: 7px; background: #edbfd0; color: #62213c; font-size: .75rem; font-weight: 750; }
+
+.row-range-inputs input:focus::placeholder { color: transparent; }
+.right-cart-name { border-color: #b5d1c5; background: #dcebe5; color: #264b40; }
+.share-sheet .close { min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid #e9c5d2; background: #f7dce6; color: #6b1940; font-weight: 750; }
+.share-sheet .dialog-heading { touch-action: pan-x; }
+@media (prefers-reduced-motion: no-preference) {
+  .share-sheet[open] { animation: share-slide-in .36s cubic-bezier(.19, 1, .32, 1); }
+  .share-sheet[open]::backdrop { animation: share-backdrop-in .3s ease-out; }
+  @keyframes share-slide-in { from { transform: translateY(52px); opacity: .45; } }
+  @keyframes share-backdrop-in { from { background: transparent; } }
+}

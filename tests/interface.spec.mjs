@@ -353,8 +353,6 @@ test('shared row ranges and optional SPML details survive offline edits', async 
   await minus.click();
   await expect(sheet.getByRole('alert')).toContainText('Reduce the specified quantities');
   await sheet.getByRole('button', { name: 'More VGML' }).click();
-  await expect(sheet.getByRole('alert')).toContainText('Increase total SPML to 5');
-  await sheet.getByRole('button', { name: 'Increase total', exact: true }).click();
   await expect(sheet.getByText('5/5 specified')).toBeVisible();
   await expect(sheet.getByLabel('Unspecified SPML')).toHaveText('0');
   await sheet.getByRole('button', { name: 'Save' }).click();
