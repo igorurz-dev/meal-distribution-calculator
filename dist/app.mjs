@@ -307,7 +307,8 @@ function showSpecialMeals(id) {
     countButton('spml-total-minus', '−', 'Decrease total SPML') + '<output id="spml-total"></output>' +
     countButton('spml-total-plus', '+', 'Increase total SPML') + '</div></div>' +
     '<div class="spml-notice" hidden><p role="alert"></p></div>' +
-    '<div class="spml-filters"><div class="spml-search"><span aria-hidden="true"></span><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off"></div>' +
+    '<div class="spml-filters"><div class="spml-search"><span aria-hidden="true"></span><input type="search" aria-label="Search meal code" placeholder="Search meal code" data-field="spml-search" autocomplete="off">' +
+    button('spml-clear-search', 'Clear', 'spml-clear-search', 'aria-label="Clear search"') + '</div>' +
     '<label><input type="checkbox" data-field="spml-filter"> Show selected only</label></div>' +
     '<div id="spml-codes" class="spml-codes"></div>' +
     '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
@@ -542,6 +543,13 @@ document.addEventListener('click', async event => {
       save();
       specialNotice('');
       renderSpecialMeals();
+      break;
+    }
+    case 'spml-clear-search': {
+      const search = dialog.querySelector('[data-field=spml-search]');
+      search.value = '';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      search.focus();
       break;
     }
     case 'spml-add-more': {

@@ -293,6 +293,10 @@ dialog::backdrop { background: #21121870; }
 .spml-sheet input:not(:focus)::placeholder { color: #fff7fa99; opacity: 1; }
 .row-range-inputs input::placeholder { color: #76516b99; opacity: 1; }
 .spml-search { position: relative; }
+.spml-search input:not(:placeholder-shown) { padding-inline-end: 58px; }
+.spml-search input::-webkit-search-cancel-button { appearance: none; }
+.spml-clear-search { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); min-height: 32px; padding: 3px 8px; border: 1px solid #ffffff42; border-radius: 7px; background: #ffffff1c; color: #fff; font-size: .78rem; font-weight: 750; }
+.spml-search input:placeholder-shown + .spml-clear-search { display: none; }
 .spml-search span { position: absolute; inset-inline-start: 12px; top: 50%; width: 11px; height: 11px; transform: translateY(-65%); border: 2px solid currentColor; border-radius: 50%; pointer-events: none; }
 .spml-search span::after { content: ""; position: absolute; inset: 7px auto auto 7px; width: 6px; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left; }
 .spml-search:not(:focus-within) input:placeholder-shown { padding-inline-start: 34px; }
