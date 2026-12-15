@@ -234,6 +234,17 @@ dialog::backdrop { background: #21121870; }
 .share-sheet .dialog-actions .outline { border: 1px solid #fff; box-shadow: var(--shadow); }
 .qr-image { margin: 12px auto; width: min(100%, 205px); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); background: white; padding: 3px; }
 .qr-image svg { display: block; width: 100%; height: auto; }
+.install-app { margin-top: 8px; }
+.install-steps { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 7px; }
+.install-steps li { display: grid; grid-template-columns: 41px minmax(0, 1fr); gap: 9px; align-items: center; padding: 7px; border-radius: 11px; background: #fff9fa; }
+.install-steps p { margin-top: 2px; }
+.install-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: #f5dce7; color: var(--wine); font-size: 1.25rem; font-weight: 750; }
+.install-icon.menu::before { content: "???"; letter-spacing: .08em; }
+.install-icon.share { position: relative; padding: 0; }
+.install-icon.share::before { content: ""; width: 14px; height: 13px; margin-top: 8px; border: 2px solid currentColor; border-radius: 3px; }
+.install-icon.share::after { content: "?"; position: absolute; top: 1px; left: 50%; transform: translateX(-50%); background: #f5dce7; line-height: 20px; }
+.install-icon.more::before { content: "?"; }
+.install-icon.home::before { content: "+"; display: grid; place-items: center; width: 19px; height: 19px; border: 2px solid currentColor; border-radius: 4px; line-height: 1; }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .dialog-actions .symbol { margin-right: 5px; }
 .center-dialog { border-radius: 20px; width: min(84%, 400px); }

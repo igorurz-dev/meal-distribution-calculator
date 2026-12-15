@@ -287,7 +287,29 @@ function share() {
     '<p>Let others quickly open this tool by scanning the QR code.</p></div>' +
     '<div class="qr-image">' + qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, alt: 'QR code for the calculator' }) + '</div>' +
     '<div class="dialog-actions">' + button('copy', icon('↗') + 'Copy Link', 'outline') +
-    button('native-share', icon('↑') + 'Share Link', 'outline') + '</div><p id="share-status" role="status" hidden></p>', false, 'share-sheet');
+    button('native-share', icon('↑') + 'Share Link', 'outline') + '</div>' +
+    button('install-app', 'Add to Home Screen', 'outline install-app wide') +
+    '<p id="share-status" role="status" hidden></p>', false, 'share-sheet');
+}
+
+let installPrompt;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+});
+
+function showInstallInstructions() {
+  const steps = [
+    ['menu', 'Tap the Page Menu', 'Look for the three dots in the Safari toolbar.'],
+    ['share', 'Tap Share', 'If Share is already in the toolbar, tap it there.'],
+    ['more', 'Tap View More if shown', 'Scroll down to see the full list of actions.'],
+    ['home', 'Tap Add to Home Screen', 'Turn on Open as Web App if shown, then tap Add.'],
+  ];
+  showDialog('Add to Home Screen', '<ol class="install-steps">' +
+    steps.map(([icon, title, detail]) => '<li><span class="install-icon ' + icon + '" aria-hidden="true"></span>' +
+      '<div><strong>' + title + '</strong><p>' + detail + '</p></div></li>').join('') + '</ol>' +
+    button('share', 'Back to QR code', 'outline wide'), false, 'install-sheet');
+  dialog.querySelector('.close').focus();
 }
 
 let specialCartId;
@@ -596,6 +618,21 @@ document.addEventListener('click', async event => {
       state = initial();
       go(1);
       break;
+    case 'install-app': {
+      if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+        const status = dialog.querySelector('#share-status');
+        status.textContent = 'Galley Meals is already open from your Home Screen.';
+        status.hidden = false;
+        break;
+      }
+      if (installPrompt) {
+        const prompt = installPrompt;
+        installPrompt = undefined;
+        try { await prompt.prompt(); break; } catch {}
+      }
+      showInstallInstructions();
+      break;
+    }
     case 'close': dialog.close(); break;
     case 'share': share(); break;
     case 'copy': await copyLink(); break;
