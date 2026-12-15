@@ -549,7 +549,7 @@ document.addEventListener('click', async event => {
       const search = dialog.querySelector('[data-field=spml-search]');
       search.value = '';
       search.dispatchEvent(new Event('input', { bubbles: true }));
-      search.focus();
+      search.blur();
       break;
     }
     case 'spml-add-more': {
