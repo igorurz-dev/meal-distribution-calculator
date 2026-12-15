@@ -311,7 +311,7 @@ function showSpecialMeals(id) {
     button('spml-clear-search', 'Clear', 'spml-clear-search', 'aria-label="Clear search"') + '</div>' +
     '<label><input type="checkbox" data-field="spml-filter"> Show selected only</label></div>' +
     '<div id="spml-codes" class="spml-codes"></div>' +
-    '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
+    '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" enterkeyhint="done" rows="2">' +
     escape(cart.notes ?? '') + '</textarea></label>' +
     '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output>' +
     button('spml-add-more', 'Add more', 'spml-add-more', 'aria-label="Add more unspecified special meals"') + '</div>' +
@@ -682,8 +682,20 @@ document.addEventListener('click', event => {
       (state.page === 1 && input.dataset.field === 'count'))) input.select();
 });
 
+document.addEventListener('keydown', event => {
+  const input = event.target;
+  if (input.dataset.field !== 'spml-notes' || event.key !== 'Enter' ||
+      event.isComposing || event.shiftKey || input.getAttribute('aria-invalid') !== 'true') return;
+  event.preventDefault();
+  input.blur();
+});
+
 document.addEventListener('focusout', event => {
   const input = event.target;
+  if (input.dataset.field === 'spml-notes') {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('placeholder');
+  }
   if (input.dataset.max && !input.value && !(input.dataset.field === 'count' && state.page === 1)) {
     input.value = input.dataset.field === 'count' ? state.count : 0;
   }
