@@ -335,9 +335,11 @@ function renderSpecialMeals() {
   dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
     const control = (action, mark, verb) => button(action, mark, '',
       'data-code="' + code + '" aria-label="' + verb + ' ' + code + '"');
-    return '<div class="spml-code"><b>' + code + '</b><div class="stepper">' +
+    const quantity = cart.details?.[code] ?? 0;
+    const rowClass = quantity > 0 ? 'spml-code has-quantity' : 'spml-code';
+    return '<div class="' + rowClass + '"><b>' + code + '</b><div class="stepper">' +
       control('spml-code-minus', '−', 'Fewer') + '<output aria-label="' + code + ' quantity">' +
-      (cart.details?.[code] ?? 0) + '</output>' + control('spml-code-plus', '+', 'More') + '</div></div>';
+      quantity + '</output>' + control('spml-code-plus', '+', 'More') + '</div></div>';
   }).join('') : '<p class="spml-empty">No matching codes.</p>';
 }
 

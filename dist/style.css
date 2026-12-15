@@ -285,6 +285,9 @@ dialog::backdrop { background: #21121870; }
 .spml-sheet .spml-codes { max-height: min(36dvh, 340px); }
 .spml-sheet .spml-code { border-color: #ffffff1b; }
 .spml-sheet .spml-code b { font-size: .87rem; }
+.spml-sheet .spml-code { padding-inline: 6px; }
+.spml-sheet .spml-code.has-quantity { background: #dceef9; color: #234157; border-radius: 7px; border-bottom-color: #bfd9ea; }
+.spml-sheet .has-quantity .stepper button { background: #c2dfef; color: #234157; }
 .spml-sheet :is(input, textarea, .outline) { background: #ffffff0e; border-color: #ffffff34; color: inherit; }
 .spml-sheet input:not(:focus)::placeholder { color: #fff7fa99; opacity: 1; }
 .row-range-inputs input::placeholder { color: #76516b99; opacity: 1; }
