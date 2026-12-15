@@ -713,17 +713,23 @@ document.addEventListener('paste', event => {
   save();
 });
 
+const selectOnEntry = new Set(['capacity', 'row-range', 'rows', 'spml-search']);
+function selectEditableValue(input) {
+  const field = input.dataset.field;
+  if (input.value && (selectOnEntry.has(field) || (state.page === 1 && field === 'count'))) {
+    input.select();
+  }
+}
+
 document.addEventListener('focusin', event => {
   const input = event.target;
-  if (input.value && (input.dataset.field === 'spml-search' ||
-      (state.page === 1 && input.dataset.field === 'count'))) input.select();
+  selectEditableValue(input);
   if (input.dataset.field === 'meal' && input.value === '0') input.value = '';
 });
 
 document.addEventListener('click', event => {
   const input = event.target;
-  if (input.value && (input.dataset.field === 'spml-search' ||
-      (state.page === 1 && input.dataset.field === 'count'))) input.select();
+  selectEditableValue(input);
 });
 
 document.addEventListener('keydown', event => {
