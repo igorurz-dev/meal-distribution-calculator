@@ -401,6 +401,13 @@ dialog::backdrop { background: #21121870; }
 .spml-unspecified-notes li { margin-block: 4px; padding: 6px 8px; border-radius: 7px; background: #ffffff21; white-space: pre-wrap; overflow-wrap: anywhere; }
 .install-tip { position: fixed; z-index: 2; inset: auto 12px calc(var(--safe-bottom) + 10px); display: flex; align-items: start; gap: 8px; width: min(calc(100% - 24px), 390px); margin-inline: auto; padding: 12px; border-radius: 14px; background: #fff5f8; color: var(--deep); box-shadow: 0 4px 22px #32102255; font-size: .86rem; }
 .install-tip[hidden] { display: none; }
+.first-welcome { position: fixed; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(calc(100% - 48px), 300px); display: grid; justify-items: center; gap: 9px; padding: 18px 14px; border-radius: 18px; border: 1px solid #fff; background: #e9eaee; color: #312836; box-shadow: 0 14px 38px #280b2855; text-align: center; font-size: 1.12rem; pointer-events: none; }
+.first-welcome[hidden] { display: none; }
+.first-welcome img { width: 36px; height: 46px; object-fit: contain; }
+@media (prefers-reduced-motion: no-preference) {
+  .first-welcome:not([hidden]) { animation: first-welcome 2.6s ease both; }
+  @keyframes first-welcome { 0%, 100% { opacity: 0; translate: 0 8px; } 12%, 87% { opacity: 1; translate: 0 0; } }
+}
 .install-tip p { margin-top: 4px; }
 .install-tip button { color: inherit; border: 0; background: transparent; padding: 0 6px; font-size: 1.3rem; }
 @media (prefers-reduced-motion: no-preference) {

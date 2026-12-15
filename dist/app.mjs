@@ -775,6 +775,18 @@ if (new URLSearchParams(location.search).has('open')) {
 render();
 const installTip = document.querySelector('#install-tip');
 const installTipKey = 'galley-meals-install-tip-seen';
+const welcome = document.querySelector('#first-welcome');
+const welcomeKey = 'galley-meals-first-welcome-seen';
+const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+try {
+  const returning = installed || navigator.serviceWorker?.controller ||
+    [welcomeKey, key, 'galley-handover-v1', installTipKey].some(item => localStorage.getItem(item) !== null);
+  localStorage.setItem(welcomeKey, '1');
+  if (!returning) {
+    welcome.hidden = false;
+    setTimeout(() => { welcome.hidden = true; }, 2600);
+  }
+} catch {}
 if (/iP(?:hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches) {
   try {
     if (!localStorage.getItem(installTipKey)) {
