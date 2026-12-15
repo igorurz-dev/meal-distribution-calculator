@@ -234,7 +234,7 @@ dialog::backdrop { background: #21121870; }
 .share-sheet .dialog-actions .outline { border: 1px solid #fff; box-shadow: var(--shadow); }
 .qr-image { margin: 12px auto; width: min(100%, 205px); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); background: white; padding: 3px; }
 .qr-image svg { display: block; width: 100%; height: auto; }
-.install-app { margin-top: 8px; }
+.share-sheet .install-app { margin-top: 8px; background: #edbfd0; border-color: #d89bb3; color: #62213c; }
 .install-steps { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 7px; }
 .install-steps li { display: grid; grid-template-columns: 41px minmax(0, 1fr); gap: 9px; align-items: center; padding: 7px; border-radius: 11px; background: #fff9fa; }
 .install-steps p { margin-top: 2px; }
