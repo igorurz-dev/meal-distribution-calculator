@@ -92,7 +92,7 @@ function header() {
   const brand = '<div class="brand"><h1>Galley Meals</h1><p>The app made from crew to crew</p></div>';
   return '<header class="masthead"><div class="topline">' +
     (state.page === 1 && !handoverOpen
-      ? '<p class="greeting">Hello, Galley Operator,<br>From Russia with love ❤️</p>'
+      ? '<p class="greeting">Hello, Galley Operator!</p>'
       : button('back', icon('‹') + ' Back', 'back')) +
     (handoverOpen ? brand : '') +
     '<button class="share" type="button" data-action="share"><span class="qr-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
