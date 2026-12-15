@@ -390,14 +390,21 @@ function changeSpecialTotal(cart, step, note = '') {
 
 function changeSpecialCode(code, step) {
   const cart = cartAt(specialCartId);
-  const quantity = Math.max(0, (cart.details?.[code] ?? 0) + step);
+  const previous = cart.details?.[code] ?? 0;
+  const quantity = Math.max(0, previous + step);
   specialNotice('');
+  if (quantity === previous) return;
   if (step > 0 && specifiedMeals(cart) + (cart.unspecifiedNotes?.length ?? 0) >= cart.special) {
     if (cart.special >= cart.capacity) {
       specialNotice('Special meals cannot exceed tray capacity.');
       return;
     }
     cart.special++;
+    cart.autoSpecial ??= {};
+    cart.autoSpecial[code] = (cart.autoSpecial[code] ?? 0) + 1;
+  } else if (step < 0 && cart.autoSpecial?.[code]) {
+    cart.special--;
+    if (--cart.autoSpecial[code] === 0) delete cart.autoSpecial[code];
   }
   cart.details ??= {};
   if (step > 0 && dialog.querySelector('[data-field=spml-search]').value.trim()) selectedThroughSearch.add(code);
