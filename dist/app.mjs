@@ -235,10 +235,11 @@ function breakdownItems({ totals, unspecified }) {
 }
 
 function specialDetails(cart) {
-  if (!specifiedMeals(cart) && !cart.notes) return '';
+  if (!specifiedMeals(cart) && !cart.notes && !cart.unspecifiedNotes?.length) return '';
   const breakdown = breakdownItems(specialMealBreakdown([cart]));
   return '<div class="special-details">' + (breakdown ? '<ul>' + breakdown + '</ul>' : '') +
-    (cart.notes ? '<p>' + escape(cart.notes) + '</p>' : '') + '</div>';
+    (cart.notes ? '<p>' + escape(cart.notes) + '</p>' : '') +
+    (cart.unspecifiedNotes ?? []).map(note => '<p><strong>Unspecified SPML:</strong> ' + escape(note) + '</p>').join('') + '</div>';
 }
 
 function specialSummary(carts) {
@@ -290,11 +291,14 @@ function share() {
 }
 
 let specialCartId;
+let orderedSpecialCodes;
 
 function showSpecialMeals(id) {
   specialCartId = id;
   const cart = cartAt(id);
   const countButton = (action, mark, label) => button(action, mark, '', 'aria-label="' + label + '"');
+  orderedSpecialCodes = [...new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})])];
+  orderedSpecialCodes.sort((left, right) => Number(Boolean(cart.details?.[right])) - Number(Boolean(cart.details?.[left])));
   showDialog('Special Meals — ' + escape(cart.name),
     '<div class="spml-sheet-header"><strong id="spml-progress" aria-live="polite"></strong>' +
     '<div class="stepper" aria-label="Total SPML">' +
@@ -307,8 +311,8 @@ function showSpecialMeals(id) {
     '<label class="spml-notes">Additional notes<textarea maxlength="500" data-field="spml-notes" rows="2">' +
     escape(cart.notes ?? '') + '</textarea></label>' +
     '<div class="spml-unassigned">Unspecified SPML <output id="spml-unassigned" aria-label="Unspecified SPML"></output>' +
-    button('spml-total-plus', 'Add more', 'spml-add-more', 'aria-label="Add more unspecified special meals"') + '</div>' +
-    button('close', 'Save', 'primary wide'));
+    button('spml-add-more', 'Add more', 'spml-add-more', 'aria-label="Add more unspecified special meals"') + '</div>' +
+    '<ul class="spml-unspecified-notes" hidden></ul>' + button('close', 'Save', 'primary wide'));
   dialog.classList.add('spml-sheet');
   renderSpecialMeals();
 }
@@ -321,8 +325,10 @@ function renderSpecialMeals() {
   dialog.querySelector('#spml-unassigned').textContent = cart.special - specified;
   const search = dialog.querySelector('[data-field=spml-search]').value.trim().toUpperCase();
   const selected = dialog.querySelector('[data-field=spml-filter]').checked;
-  const codes = new Set([...specialMealCodes, ...Object.keys(cart.details ?? {})]);
-  const shown = [...codes].filter(code => code.includes(search) && (!selected || cart.details?.[code]));
+  const notes = dialog.querySelector('.spml-unspecified-notes');
+  notes.innerHTML = (cart.unspecifiedNotes ?? []).map(note => '<li>' + escape(note) + '</li>').join('');
+  notes.hidden = !cart.unspecifiedNotes?.length;
+  const shown = orderedSpecialCodes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
   dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
     const control = (action, mark, verb) => button(action, mark, '',
       'data-code="' + code + '" aria-label="' + verb + ' ' + code + '"');
@@ -338,12 +344,18 @@ function specialNotice(text) {
   notice.hidden = !text;
 }
 
-function changeSpecialTotal(cart, step) {
+function changeSpecialTotal(cart, step, note = '') {
   const total = cart.special + step;
   if (total < 0) return '';
-  if (total < specifiedMeals(cart)) return 'Reduce the specified quantities before lowering total SPML.';
+  if (total < specifiedMeals(cart) + (cart.unspecifiedNotes?.length ?? 0)) return cart.unspecifiedNotes?.length
+    ? 'The total must cover selected codes and saved unspecified notes.'
+    : 'Reduce the specified quantities before lowering total SPML.';
   if (step > 0 && total > cart.capacity) return 'Special meals cannot exceed tray capacity.';
   cart.special = total;
+  if (note) {
+    (cart.unspecifiedNotes ??= []).push(note);
+    cart.notes = '';
+  }
   save();
   return '';
 }
@@ -352,7 +364,7 @@ function changeSpecialCode(code, step) {
   const cart = cartAt(specialCartId);
   const quantity = Math.max(0, (cart.details?.[code] ?? 0) + step);
   specialNotice('');
-  if (step > 0 && specifiedMeals(cart) >= cart.special) {
+  if (step > 0 && specifiedMeals(cart) + (cart.unspecifiedNotes?.length ?? 0) >= cart.special) {
     if (cart.special >= cart.capacity) {
       specialNotice('Special meals cannot exceed tray capacity.');
       return;
@@ -515,6 +527,16 @@ document.addEventListener('click', async event => {
     case 'edit-spml': showSpecialMeals(id); break;
     case 'spml-code-minus': changeSpecialCode(code, -1); break;
     case 'spml-code-plus': changeSpecialCode(code, 1); break;
+    case 'spml-add-more': {
+      const cart = cartAt(specialCartId);
+      const notes = dialog.querySelector('[data-field=spml-notes]');
+      const text = notes.value.trim();
+      const warning = changeSpecialTotal(cart, 1, text);
+      if (!warning && text) notes.value = '';
+      specialNotice(warning);
+      renderSpecialMeals();
+      break;
+    }
     case 'spml-total-minus':
     case 'spml-total-plus':
       specialNotice(changeSpecialTotal(cartAt(specialCartId), action === 'spml-total-plus' ? 1 : -1));
@@ -631,6 +653,19 @@ if (new URLSearchParams(location.search).has('open')) {
   history.replaceState(null, '', shareUrl.pathname);
 }
 render();
+const installTip = document.querySelector('#install-tip');
+const installTipKey = 'galley-meals-install-tip-seen';
+if (/iP(?:hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches) {
+  try {
+    if (!localStorage.getItem(installTipKey)) {
+      setTimeout(() => {
+        installTip.hidden = false;
+        try { localStorage.setItem(installTipKey, '1'); } catch {}
+      }, 5000);
+    }
+  } catch {}
+}
+installTip.querySelector('button').addEventListener('click', () => { installTip.hidden = true; });
 if (window.visualViewport) {
   const viewport = window.visualViewport;
   function syncViewport() {

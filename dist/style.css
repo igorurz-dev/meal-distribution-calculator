@@ -375,3 +375,16 @@ dialog::backdrop { background: #21121870; }
   .sheet[open], .spml-sheet.sheet[open], .center-dialog[open], .plane, .plane::before, .plan-card,
   #app .wide.primary::after { animation: none; }
 }
+
+.spml-sheet .close { color: #fff; background: #ffffff26; font-weight: 800; }
+.spml-unspecified-notes { list-style: none; margin: 7px 0; padding: 0; }
+.spml-unspecified-notes[hidden] { display: none; }
+.spml-unspecified-notes li { margin-block: 4px; padding: 6px 8px; border-radius: 7px; background: #ffffff21; white-space: pre-wrap; overflow-wrap: anywhere; }
+.install-tip { position: fixed; z-index: 2; inset: auto 12px calc(var(--safe-bottom) + 10px); display: flex; align-items: start; gap: 8px; width: min(calc(100% - 24px), 390px); margin-inline: auto; padding: 12px; border-radius: 14px; background: #fff5f8; color: var(--deep); box-shadow: 0 4px 22px #32102255; font-size: .86rem; }
+.install-tip[hidden] { display: none; }
+.install-tip p { margin-top: 4px; }
+.install-tip button { color: inherit; border: 0; background: transparent; padding: 0 6px; font-size: 1.3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .share-label::after { content: ""; position: absolute; inset: auto 0 -3px; height: 2px; border-radius: 2px; background: #ffe4ee; opacity: 0; animation: share-pulse 9s ease-in-out infinite; }
+  @keyframes share-pulse { 0%, 74%, 100% { opacity: 0; } 82%, 94% { opacity: .95; } 88% { opacity: .2; } }
+}
