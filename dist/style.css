@@ -275,6 +275,7 @@ dialog::backdrop { background: #21121870; }
   box-shadow: 0 16px 42px #18071092;
 }
 .spml-sheet.sheet[open] { animation: confirm-in .2s ease-out; }
+.spml-sheet::backdrop { background: #180d16bf; }
 .spml-sheet.sheet::before { display: none; }
 .spml-sheet .dialog-heading { margin-bottom: 4px; }
 .spml-sheet .dialog-heading h2 { color: inherit; font-size: 1.03rem; }
