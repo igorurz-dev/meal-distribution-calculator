@@ -326,7 +326,8 @@ function renderSpecialMeals() {
   const search = dialog.querySelector('[data-field=spml-search]').value.trim().toUpperCase();
   const selected = dialog.querySelector('[data-field=spml-filter]').checked;
   const notes = dialog.querySelector('.spml-unspecified-notes');
-  notes.innerHTML = (cart.unspecifiedNotes ?? []).map(note => '<li>' + escape(note) + '</li>').join('');
+  notes.innerHTML = (cart.unspecifiedNotes ?? []).map((note, index) => '<li><span>' + escape(note) + '</span>' +
+    button('spml-delete-note', 'Delete', 'spml-delete-note', 'data-id="' + index + '" aria-label="Delete unspecified meal ' + (index + 1) + '"') + '</li>').join('');
   notes.hidden = !cart.unspecifiedNotes?.length;
   const shown = orderedSpecialCodes.filter(code => code.includes(search) && (!selected || cart.details?.[code]));
   dialog.querySelector('#spml-codes').innerHTML = shown.length ? shown.map(code => {
@@ -527,6 +528,17 @@ document.addEventListener('click', async event => {
     case 'edit-spml': showSpecialMeals(id); break;
     case 'spml-code-minus': changeSpecialCode(code, -1); break;
     case 'spml-code-plus': changeSpecialCode(code, 1); break;
+    case 'spml-delete-note': {
+      const cart = cartAt(specialCartId);
+      const index = Number(id);
+      if (!Number.isInteger(index) || index < 0 || index >= (cart.unspecifiedNotes?.length ?? 0)) break;
+      cart.unspecifiedNotes.splice(index, 1);
+      cart.special--;
+      save();
+      specialNotice('');
+      renderSpecialMeals();
+      break;
+    }
     case 'spml-add-more': {
       const cart = cartAt(specialCartId);
       const notes = dialog.querySelector('[data-field=spml-notes]');

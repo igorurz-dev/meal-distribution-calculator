@@ -388,3 +388,7 @@ dialog::backdrop { background: #21121870; }
   .share-label::after { content: ""; position: absolute; inset: auto 0 -3px; height: 2px; border-radius: 2px; background: #ffe4ee; opacity: 0; animation: share-pulse 9s ease-in-out infinite; }
   @keyframes share-pulse { 0%, 74%, 100% { opacity: 0; } 82%, 94% { opacity: .95; } 88% { opacity: .2; } }
 }
+
+.spml-unspecified-notes li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.spml-unspecified-notes li span { min-width: 0; }
+.spml-delete-note { flex: none; min-height: 30px; padding: 3px 8px; border: 1px solid #e2a7bd; border-radius: 7px; background: #edbfd0; color: #62213c; font-size: .75rem; font-weight: 750; }
