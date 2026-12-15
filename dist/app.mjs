@@ -548,8 +548,15 @@ document.addEventListener('click', async event => {
       const cart = cartAt(specialCartId);
       const notes = dialog.querySelector('[data-field=spml-notes]');
       const text = notes.value.trim();
+      if (!text) {
+        notes.value = '';
+        notes.placeholder = 'Enter a note before adding.';
+        notes.setAttribute('aria-invalid', 'true');
+        notes.focus();
+        break;
+      }
       const warning = changeSpecialTotal(cart, 1, text);
-      if (!warning && text) notes.value = '';
+      if (!warning) notes.value = '';
       specialNotice(warning);
       renderSpecialMeals();
       break;
@@ -612,6 +619,8 @@ document.addEventListener('input', event => {
     state.rowRanges[id] ??= ['', ''];
     state.rowRanges[id][Number(input.dataset.position)] = input.value;
   } else if (field === 'spml-notes') {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('placeholder');
     cartAt(specialCartId).notes = input.value;
   } else if (field === 'spml-search' || field === 'spml-filter') {
     if (field === 'spml-search' && !input.value.trim() && selectedThroughSearch.size) {
@@ -654,13 +663,15 @@ document.addEventListener('paste', event => {
 
 document.addEventListener('focusin', event => {
   const input = event.target;
-  if (state.page === 1 && input.dataset.field === 'count' && input.value) input.select();
+  if (input.value && (input.dataset.field === 'spml-search' ||
+      (state.page === 1 && input.dataset.field === 'count'))) input.select();
   if (input.dataset.field === 'meal' && input.value === '0') input.value = '';
 });
 
 document.addEventListener('click', event => {
   const input = event.target;
-  if (state.page === 1 && input.dataset.field === 'count' && input.value) input.select();
+  if (input.value && (input.dataset.field === 'spml-search' ||
+      (state.page === 1 && input.dataset.field === 'count'))) input.select();
 });
 
 document.addEventListener('focusout', event => {

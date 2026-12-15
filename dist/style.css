@@ -408,3 +408,6 @@ dialog::backdrop { background: #21121870; }
   @keyframes share-slide-in { from { transform: translateY(52px); opacity: .45; } }
   @keyframes share-backdrop-in { from { background: transparent; } }
 }
+
+.spml-sheet textarea[aria-invalid="true"] { border-color: #f1a7c3; }
+.spml-sheet textarea[aria-invalid="true"]::placeholder { color: #f8ccdc; opacity: 1; }
